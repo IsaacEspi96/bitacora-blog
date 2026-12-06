@@ -1,10 +1,10 @@
 openapi: 3.0.3
 info:
-  title: API del PedazoBlog Ejemplo
-  decription: API para leer y escribir posts en el PedazoBlog.
+  title: API de Bitácora
+  decription: API para leer y escribir posts en Bitácora.
   version: 1.0.0
 servers:
-  - url: http://localhost/Modulo2/blog/api
+  - url: http://localhost/Bitacora/api
 paths:
   /posts:
     get:

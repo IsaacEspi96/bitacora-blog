@@ -1,47 +1,25 @@
 <?php
-/*
-Cargamos el archivo creado con composer.
 
-Para instalar composer, se escribe en el terminal de laragon:
+require_once __DIR__ . '/../../../vendor/autoload.php';
 
-C:\laragon\www                          Para bajar de carpeta, para instalarlo fuera de www, donde el usuario no tiene acceso
-λ cd ..
+Dotenv\Dotenv::createImmutable(__DIR__ . '/../../../', 'Bitacora.env')->load();
 
-C:\laragon                              Instalamos composer en la carpeta laragon
-λ composer require vlucas/phpdotenv
-*/
+function conexionBD(){
+    static $pdo = null;
 
-require (__DIR__ . '/../../../../vendor/autoload.php');
-// o directamente 'c:/laragon/vendor/autoload.php'
+    if($pdo !== null){
+        return $pdo;
+    }
 
-$dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../../../../', 'blog.env');       // Leemos el archivo blog.env en laragon
-$dotenv->load();
-
-// echo $_ENV['claveEjemplo']; Esto lee las variables definidas en blog.env
-
-function conexionBD (){
     try{
-        // Intenta conectarse a la base de datos
-        //$servidor = 'mysql:host=localhost;dbname=blog';
-        $servidor = 'mysql:host='.$_ENV['bDatosServer'].';dbname='.$_ENV['bDatos'];
-        //$user='root';
-        $user=$_ENV['bDatosUser'];
-        //$password='';
-        $password=$_ENV['bDatosPass'];
-        $options=array(
+        $dsn = 'mysql:host=' . $_ENV['bDatosServer'] . ';dbname=' . $_ENV['bDatos'] . ';charset=utf8mb4';
+        $pdo = new PDO($dsn, $_ENV['bDatosUser'], $_ENV['bDatosPass'], [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8"
-        );
-        //Creamos la conexión PDO a la base de datos
-        $pdo = new PDO($servidor, $user, $password, $options);
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+        ]);
+    }catch(PDOException $e){
+        return ['error' => 'Error Temporal: No se puede conectar con la base de datos.'];
     }
-    catch(PDOException $e){
-        // Si no puede conectarse
-        //$resultado = ['error' => $e->getMessage()];
-        $resultado = ['error' => 'Error Temporal: No se puede conectar con la base de datos.'];
-        return $resultado;
-    }
-    
+
     return $pdo;
 }
-?>

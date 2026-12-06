@@ -1,10 +1,10 @@
 <?php
 session_start();
 
-require_once $_SERVER['DOCUMENT_ROOT'].'/Modulo2/blog/includes/limpiaFormulario.php';
-require_once $_SERVER['DOCUMENT_ROOT'].'/Modulo2/blog/clases/usuario.php';
-require_once $_SERVER['DOCUMENT_ROOT'].'/Modulo2/blog/clases/claseCodigoRecuperacion.php';
-require_once $_SERVER['DOCUMENT_ROOT'].'/Modulo2/blog/includes/enviarEmail.php';
+require_once __DIR__.'/../includes/limpiaFormulario.php';
+require_once __DIR__.'/../clases/usuario.php';
+require_once __DIR__.'/../clases/claseCodigoRecuperacion.php';
+require_once __DIR__.'/../includes/enviarEmail.php';
 
 $_POST = limpiaFormulario($_POST);
 
@@ -160,12 +160,12 @@ switch($_POST['orden']){
 
         // Enviamos el correo electrónico de instrucciones con el enlace personalizado.
         $url = $_ENV['urlBase'].'/restablecer.php?codigo='.$codigoRecuperacion;
-        $cuerpo = '<h1>Recuperación de contraseña</h1> <p>Ha solicitado la recuperación de su contraseña en el PedazoBlog</p> <p>Haga click en el vínculo de abajo si desea continuar con el procedimiento. Le redirigiremos a una web para restablecer su contraseña.</p> <p>Si usted no ha solicitado esto o cree que es un error, simplemente ignore este mensaje.</p> <p>El enlace será válido durante dos días</p>
-        <a href="'.$url.'">Restablecimiento de contraseña</a> <p>Gracias.</p> <p>El equipo del PedazoBlog.<p>';
+        $cuerpo = '<h1>Recuperación de contraseña</h1> <p>Ha solicitado la recuperación de su contraseña en Bitácora</p> <p>Haga click en el vínculo de abajo si desea continuar con el procedimiento. Le redirigiremos a una web para restablecer su contraseña.</p> <p>Si usted no ha solicitado esto o cree que es un error, simplemente ignore este mensaje.</p> <p>El enlace será válido durante dos días</p>
+        <a href="'.$url.'">Restablecimiento de contraseña</a> <p>Gracias.</p> <p>El equipo de Bitácora.<p>';
         $cuerpoAlternativo = 'Visite '.$url.' para restablecer su contraseña.';
         $asunto = 'Recuperación de contraseña';
 
-        $resultado = enviarEmail($cuerpo, $cuerpoAlternativo, $asunto, $_ENV['emailUsername'], 'Administración PedazoBlog', $_POST['email']);
+        $resultado = enviarEmail($cuerpo, $cuerpoAlternativo, $asunto, $_ENV['emailUsername'], 'Administración Bitácora', $_POST['email']);
 
         $respuesta =[
             'exito' => 'Se ha iniciado el proceso de recuperación. Revise su bandeja de entrada de correo electrónico.'

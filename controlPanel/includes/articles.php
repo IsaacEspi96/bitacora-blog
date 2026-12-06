@@ -349,7 +349,7 @@ function creaTabla(){
         $('#export-pdf').click(function(){
             table.download("pdf", "articulos.pdf", {
               orientation: "portrait",
-              title: "Artículos del Superblog",
+              title: "Artículos de Bitácora",
               jsPDF: {
                   unit: "cm",
               },

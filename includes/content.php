@@ -133,7 +133,7 @@ $(document).ready(function(){
 function listar10Posts(){
 
     $('#listaPosts').text('');
-    $('#tituloPost').html('<h1>Pedazo Blog</h1>')
+    $('#tituloPost').html('<h1>Bitácora</h1>')
 
     $.ajax({
             method: "POST",

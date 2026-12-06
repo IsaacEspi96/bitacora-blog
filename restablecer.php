@@ -1,13 +1,5 @@
 <?php
-require_once $_SERVER['DOCUMENT_ROOT'].'/Modulo2/blog/clases/claseCodigoRecuperacion.php';
-
-// Buscamos el código recibido
-
-// Obtenemos el idUsuario correspondiente
-
-// Presentamos el formulario
-
-// Cambiamos la password
+require_once __DIR__.'/clases/claseCodigoRecuperacion.php';
 
 ?>
 
@@ -121,7 +113,7 @@ require_once $_SERVER['DOCUMENT_ROOT'].'/Modulo2/blog/clases/claseCodigoRecupera
                 }) // Fin función ajax
 
                 // Redirigimos al usuario al blog
-                window.location.href = '/Modulo2/blog/index.php';
+                window.location.href = '/Bitacora/index.php';
             }
         }) // Fin función ajax
     });

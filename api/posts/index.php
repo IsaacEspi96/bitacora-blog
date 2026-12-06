@@ -4,7 +4,7 @@ $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $method = $_SERVER['REQUEST_METHOD'];
 
 // Recogemos el número pedido de la url, quitando el prefijo
-$prefix = '/Modulo2/blog/api/posts/';
+$prefix = '/Bitacora/api/posts/';
 $route = trim(substr($uri, strlen($prefix)), '/');
 
 // Si nos hacen petición por método GET
@@ -14,7 +14,7 @@ if ($method === 'GET' && $route === '') {
     echo 'Listado de todos los posts: <br>';
 
     // Preparamos la consulta al controlador
-    $controlador = 'http://localhost/Modulo2/blog/controladores/controladorPosts.php';
+    $controlador = 'http://localhost/Bitacora/controladores/controladorPosts.php';
 
     $datos = [
         'orden' => 'listar'
@@ -44,7 +44,7 @@ if ($method === 'GET' && ctype_digit($route)) {
     echo "Post $idPost: <br>";
 
     // Preparamos la consulta al controlador
-    $controlador = 'http://localhost/Modulo2/blog/controladores/controladorPosts.php';
+    $controlador = 'http://localhost/Bitacora/controladores/controladorPosts.php';
 
     $datos = [
         'orden' => 'muestraPost',
@@ -75,7 +75,7 @@ if ($method === 'POST' && ctype_digit($route)) {
     echo "Post $idPost: <br>";
 
     // Preparamos la consulta al controlador
-    $controlador = 'http://localhost/Modulo2/blog/controladores/controladorPosts.php';
+    $controlador = 'http://localhost/Bitacora/controladores/controladorPosts.php';
 
     // Metemos username y contraseña en los datos enviados para poder validar al usuario
     $datos = [

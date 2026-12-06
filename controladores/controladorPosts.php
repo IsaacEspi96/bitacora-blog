@@ -1,10 +1,10 @@
 <?php
 session_start();
 
-require_once $_SERVER['DOCUMENT_ROOT'].'/Modulo2/blog/includes/limpiaFormulario.php';
-require_once $_SERVER['DOCUMENT_ROOT'].'/Modulo2/blog/clases/usuario.php';
-require_once $_SERVER['DOCUMENT_ROOT'].'/Modulo2/blog/clases/claseCategoria.php';
-require_once $_SERVER['DOCUMENT_ROOT'].'/Modulo2/blog/clases/clasePost.php';
+require_once __DIR__.'/../includes/limpiaFormulario.php';
+require_once __DIR__.'/../clases/usuario.php';
+require_once __DIR__.'/../clases/claseCategoria.php';
+require_once __DIR__.'/../clases/clasePost.php';
 
 $_POST = limpiaFormulario($_POST);
 

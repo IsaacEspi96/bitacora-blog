@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once $_SERVER['DOCUMENT_ROOT'].'/Modulo2/blog/clases/claseArchivo.php';
+require_once __DIR__.'/../clases/claseArchivo.php';
 
 $idArchivo = '';
 $nombreArchivo = '';
@@ -12,7 +12,7 @@ $protocolo = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? "https" 
 $uriActual = $protocolo . "://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
 
 // 3. Definir el patrón de búsqueda
-$patron = '/https?:\/\/localhost\/Modulo2\/blog\/download\/(\d+)\/(.+)$/';
+$patron = '/https?:\/\/localhost\/Bitacora\/download\/(\d+)\/(.+)$/';
 
 // 4. Analizar la URI
 if (preg_match($patron, $uriActual, $coincidencias)) {

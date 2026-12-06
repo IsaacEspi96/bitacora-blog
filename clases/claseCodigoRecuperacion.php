@@ -1,8 +1,8 @@
 <?php
 
 // Usamos ruta absoluta, para que siempre sea válida desde otros archivos y en cualquier pc
-require_once $_SERVER['DOCUMENT_ROOT'].'/Modulo2/blog/includes/conexionBD.php';
-// Equivalente a require_once 'c:/laragon/www/Modulo2/blog/includes/conexionBD.php';
+require_once __DIR__.'/../includes/conexionBD.php';
+// Equivalente a require_once 'c:/laragon/www/Bitacora/includes/conexionBD.php';
 
 
 class CodigoRecuperacion{

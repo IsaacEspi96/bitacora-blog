@@ -1,9 +1,9 @@
 <?php
 session_start();
 
-require_once $_SERVER['DOCUMENT_ROOT'].'/Modulo2/blog/includes/limpiaFormulario.php';
-require_once $_SERVER['DOCUMENT_ROOT'].'/Modulo2/blog/clases/usuario.php';
-require_once $_SERVER['DOCUMENT_ROOT'].'/Modulo2/blog/clases/claseArchivo.php';
+require_once __DIR__.'/../includes/limpiaFormulario.php';
+require_once __DIR__.'/../clases/usuario.php';
+require_once __DIR__.'/../clases/claseArchivo.php';
 
 $_POST = limpiaFormulario($_POST);
 
