@@ -1,0 +1,42 @@
+openapi: 3.0.3
+info:
+  title: API del PedazoBlog Ejemplo
+  decription: API para leer y escribir posts en el PedazoBlog.
+  version: 1.0.0
+servers:
+  - url: http://localhost/Modulo2/blog/api
+paths:
+  /posts:
+    get:
+      summary: Obtener lista de posts.
+      description: Devuelve una lista con todos los posts del blog.
+      responses:
+        'error':
+          description: Descripción para el usuario del error que se ha producido.
+          content: string
+        'error_tecnico':
+          description: Detalles técnicos del error que se ha producido.
+          content: string
+        '200':
+          description: Devuelve una lista con todos los posts del blog.
+          content:
+            aplication/json:
+              schema:
+                type: array
+                items:
+                idPost: int
+                idCategoria: int
+                titulo: string
+                subtitulo: string
+                texto: string
+                imagenFondo:
+                  type: string
+                  example: http://imagenes.com/mi_imagen.jpg
+                fechaCreacion:
+                  type: date-time
+                  example: 2026/10/31
+                publicado: bool
+        '401':
+          description: Usuario no autentificado.
+
+  /categorias:
