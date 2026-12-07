@@ -1,11 +1,8 @@
 <?php
 require_once __DIR__ . '/../includes/api.php';
-require_once __DIR__ . '/../includes/limpiaFormulario.php';
 require_once __DIR__ . '/../clases/usuario.php';
 require_once __DIR__ . '/../clases/claseCodigoRecuperacion.php';
 require_once __DIR__ . '/../includes/enviarEmail.php';
-
-$_POST = limpiaFormulario($_POST);
 
 $patronPassword = '/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z0-9\s])[^\s]{8,}$/';
 $errorPassword = 'La contraseña debe tener al menos ocho caracteres, con mayúsculas, minúsculas, un número y un carácter especial, y sin espacios.';

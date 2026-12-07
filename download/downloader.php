@@ -5,6 +5,7 @@ require_once __DIR__ . '/../clases/claseArchivo.php';
 function terminarDescarga($codigo, $mensaje)
 {
     http_response_code($codigo);
+    header('Content-Type: text/plain; charset=utf-8');
     echo $mensaje;
     exit;
 }

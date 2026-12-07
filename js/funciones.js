@@ -1,11 +1,30 @@
-function mostrarCategoria(idCat, nombre) {
-  // Vaciamos todos los posts del contenido que ya hubiera
-  $("#listaPosts").text("");
-  let encabezado =
-    '<h1 class="mb-5">Artículos de la categoría ' + nombre + "</h1>";
-  $("#listaPosts").html(encabezado);
+function escaparHtml(texto) {
+  return $("<div>")
+    .text(texto ?? "")
+    .html();
+}
 
-  //Solicitamos al controlador los posts de una categoría
+function vistaPreviaPost(post) {
+  return (
+    '<div class="post-preview"><div data-id="' +
+    parseInt(post.idPost, 10) +
+    '" class="mostrarPost"><h2 class="post-title">' +
+    escaparHtml(post.titulo) +
+    '</h2><h3 class="post-subtitle">' +
+    escaparHtml(post.subtitulo) +
+    '</h3></div><p class="post-meta">Creado por <i>' +
+    escaparHtml(post.nombreCompleto) +
+    "</i> el " +
+    escaparHtml(post.fechaCreacion) +
+    '</p></div><hr class="my-4" />'
+  );
+}
+
+function mostrarCategoria(idCat, nombre) {
+  $("#listaPosts")
+    .empty()
+    .append($('<h1 class="mb-5">').text("Artículos de la categoría " + nombre));
+
   $.ajax({
     method: "POST",
     url: "controladores/controladorPosts.php",
@@ -14,35 +33,21 @@ function mostrarCategoria(idCat, nombre) {
       idCategoria: idCat,
     },
   }).done(function (respuesta) {
-    if (respuesta.length == 0) {
+    if (respuesta.length === 0) {
       $("#listaPosts").append(
-        "<p>No hay posts de la categoría " + nombre + "</p>",
+        $("<p>").text("No hay posts de la categoría " + nombre),
       );
     }
 
     for (const post of respuesta) {
-      let codigo =
-        '<div class="post-preview"> <div data-id="' +
-        post.idPost +
-        '" class="mostrarPost"> <h2 class="post-title">' +
-        post.titulo +
-        '</h2> <h3 class="post-subtitle">' +
-        post.subtitulo +
-        '</h3> </div> <p class="post-meta"> Creado por <a href="#!">' +
-        post.nombreCompleto +
-        "</a> el " +
-        post.fechaCreacion +
-        ' </p> </div> <hr class="my-4" />';
-
-      $("#listaPosts").append(codigo);
+      $("#listaPosts").append(vistaPreviaPost(post));
     }
 
-    let codigoBoton =
-      '<div class="d-flex justify-content-end mb-4"><a class="btn btn-primary text-uppercase" href="#!">Posts antiguos →</a></div>';
-
-    $("#listaPosts").append(codigoBoton);
-  }); // Fin ajax
-} // Fin mostrarCategoria()
+    $("#listaPosts").append(
+      '<div class="d-flex justify-content-end mb-4"><a class="btn btn-primary text-uppercase" href="#!">Posts antiguos →</a></div>',
+    );
+  });
+}
 
 function rehacerMenu() {
   $.ajax({
@@ -52,95 +57,78 @@ function rehacerMenu() {
       orden: "generaMenu",
     },
   }).done(function (respuesta) {
-    $("#menuSuperior").text("");
-    // Añadimos todos los botones al menu superior
+    $("#menuSuperior").empty();
 
-    // Recorremos todos los botones para crearlos
-    for (let boton of respuesta) {
-      // Si son botones de un submenú, nos lo saltamos
+    for (const boton of respuesta) {
       if (boton.madre) {
         continue;
       }
 
-      // Construimos el código html de cada botón. Vamos insertando los estilos que sólo llevan aquellos que tiene submenús
-      let codigo = '<li class="nav-item';
-      if (boton.hijos) {
-        codigo += " dropdown";
-      }
-      codigo += '"><a id="' + boton.id + '" class="nav-link ';
-      if (boton.hijos) {
-        codigo += " dropdown-toggle ";
-      }
-      codigo +=
-        'px-lg-3 py-3 py-lg-4" href="' +
-        boton.enlace +
-        '">' +
-        boton.texto +
-        "</a>";
-      if (boton.hijos) {
-        codigo +=
-          '<ul id="subMenu' + boton.id + '" class="dropdown-menu"></ul>';
-      }
-      codigo += "</li>";
+      let codigo = "";
 
-      if (boton.id == "botIngresar") {
+      if (boton.id === "botIngresar") {
         codigo =
-          '<li id="' +
-          boton.id +
-          '" class="nav-item"><a class="nav-link px-lg-3 py-3 py-lg-4" href="' +
+          '<li id="botIngresar" class="nav-item"><a class="nav-link px-lg-3 py-3 py-lg-4" href="' +
           boton.enlace +
           '" data-bs-toggle="modal" data-bs-target="#modalLogin">' +
-          boton.texto +
+          escaparHtml(boton.texto) +
           "</a></li>";
-      } // Fin if
+      } else {
+        codigo =
+          '<li class="nav-item' +
+          (boton.hijos ? " dropdown" : "") +
+          '"><a id="' +
+          boton.id +
+          '" class="nav-link' +
+          (boton.hijos ? " dropdown-toggle" : "") +
+          ' px-lg-3 py-3 py-lg-4" href="' +
+          boton.enlace +
+          '">' +
+          escaparHtml(boton.texto) +
+          "</a>";
+
+        if (boton.hijos) {
+          codigo +=
+            '<ul id="subMenu' + boton.id + '" class="dropdown-menu"></ul>';
+        }
+
+        codigo += "</li>";
+      }
 
       $("#menuSuperior").append(codigo);
+    }
 
-      $("#botCerrarSesion").click(function () {
-        //Añadimos listener para cerrar sesion
-        event.preventDefault();
-        desconectarUsuario();
-      }); // Fin click boton cerrar sesion
-    } //fin for que recorre json
-
-    // Creamos los submenus
-    for (let boton of respuesta) {
+    for (const boton of respuesta) {
       if (!boton.madre) {
         continue;
       }
 
-      let codigo = "";
-      if (boton.idCat) {
-        // Si el boton tiene la propiedad idCat, osea si es submenú del menú Categorías
-        codigo =
-          '<li><a class="dropdown-item" idCat="' +
-          boton.idCat +
-          '"href="' +
+      const idCat = boton.idCat
+        ? ' data-idcat="' + parseInt(boton.idCat, 10) + '"'
+        : "";
+
+      $("#subMenu" + boton.madre).append(
+        '<li><a class="dropdown-item"' +
+          idCat +
+          ' href="' +
           boton.enlace +
           '">' +
-          boton.texto +
-          "</a></li>";
-      } else {
-        codigo =
-          '<li><a class="dropdown-item" href="' +
-          boton.enlace +
-          '">' +
-          boton.texto +
-          "</a></li>";
-      }
+          escaparHtml(boton.texto) +
+          "</a></li>",
+      );
+    }
 
-      $("#subMenu" + boton.madre).append(codigo);
-    } // Fin for
+    $("#botCerrarSesion").click(function (evento) {
+      evento.preventDefault();
+      desconectarUsuario();
+    });
 
-    // Le damos funcionalidad a los submenus de Categorías. En jQuery el QuerySelectAll es así:
-    $("[idCat]").click(function (event) {
-      event.preventDefault();
-      let idCat = $(this).attr("idCat");
-      let nombreCat = event.target.innerHTML;
-      mostrarCategoria(idCat, nombreCat); // Función js de content
-    }); // Fin click submenús de Categorías
-  }); // Fin done
-} // Fin rehacerMenu()
+    $("[data-idcat]").click(function (evento) {
+      evento.preventDefault();
+      mostrarCategoria($(this).data("idcat"), $(this).text());
+    });
+  });
+}
 
 function desconectarUsuario() {
   $.ajax({

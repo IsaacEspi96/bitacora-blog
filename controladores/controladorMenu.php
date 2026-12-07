@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../includes/api.php';
 require_once __DIR__ . '/../clases/claseCategoria.php';
 
-if(($_POST['orden'] ?? '') !== 'generaMenu'){
+if (($_POST['orden'] ?? '') !== 'generaMenu') {
     responderError('Orden no válida.');
 }
 
@@ -15,15 +15,15 @@ $botones = [
     ['id' => 'botContacto', 'texto' => 'Háblanos', 'enlace' => $urlBase . '/index.php', 'hijos' => false, 'ordenacion' => 4]
 ];
 
-if(usuarioConectado()){
+if (usuarioConectado()) {
     $botones[] = ['id' => 'botUsuario', 'texto' => 'Tu cuenta', 'enlace' => $urlBase . '/index.php', 'hijos' => false, 'ordenacion' => 5];
 
-    if(in_array(rolActual(), [1, 2], true)){
+    if (in_array(rolActual(), [1, 2], true)) {
         $botones[] = ['id' => 'botPanelControl', 'texto' => 'Panel de Control', 'enlace' => $urlBase . '/controlPanel/index.php', 'hijos' => false, 'ordenacion' => 6];
     }
 
     $botones[] = ['id' => 'botCerrarSesion', 'texto' => 'Desconectar', 'enlace' => $urlBase . '/index.php', 'hijos' => false, 'ordenacion' => 7];
-}else{
+} else {
     $botones[] = ['id' => 'botIngresar', 'texto' => 'Ingresar', 'enlace' => $urlBase . '/index.php', 'hijos' => false, 'ordenacion' => 8];
 }
 
@@ -32,9 +32,9 @@ usort($botones, fn($a, $b) => $a['ordenacion'] <=> $b['ordenacion']);
 $categoria = new Categoria();
 $orden = 1;
 
-foreach($categoria->listar() as $fila){
+foreach ($categoria->listar() as $fila) {
     $botones[] = [
-        'id' => 'bot' . $fila['nombreCategoria'],
+        'id' => 'botCat' . (int) $fila['idCategoria'],
         'texto' => $fila['nombreCategoria'],
         'enlace' => $urlBase . '/index.php',
         'hijos' => false,

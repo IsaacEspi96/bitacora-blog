@@ -36,16 +36,14 @@
                     'idPost': id
                 }
             }).done(function(respuesta) {
-                $('#listaPosts').text('');
+                $('#listaPosts').empty();
 
-                let codigo = '<div class="post-heading">';
-                codigo += '<h1>' + respuesta.titulo + '</h1>';
-                codigo += '<h2 class="sub-heading">' + respuesta.subtitulo + '</h2>';
-                codigo += '<p>' + respuesta.texto + '</p>';
-                codigo += '<p class="meta"> Creado por <b>' + respuesta.nombreCompleto + '</b> el ' + respuesta.fechaCreacion + ' </p>';
-                codigo += '</div>';
-
-                $('#tituloPost').html(codigo);
+                const cabecera = $('<div class="post-heading">');
+                cabecera.append($('<h1>').text(respuesta.titulo));
+                cabecera.append($('<h2 class="sub-heading">').text(respuesta.subtitulo));
+                cabecera.append($('<div>').html(DOMPurify.sanitize(respuesta.texto)));
+                cabecera.append($('<p class="meta">').text('Creado por ' + respuesta.nombreCompleto + ' el ' + respuesta.fechaCreacion));
+                $('#tituloPost').empty().append(cabecera);
 
                 let boton = '<div onClick= "repaginar(1,5)" class="d-flex justify-content-end mb-4"><a class="btn btn-primary text-uppercase" href="#!">Otros Posts →</a></div>';
 
@@ -74,9 +72,7 @@
             const parametros = respuesta;
 
             for (const post of respuesta.posts) {
-                let codigo = '<div class="post-preview"> <div data-id="' + post.idPost + '" class="mostrarPost"> <h2 class="post-title">' + post.titulo + '</h2> <h3 class="post-subtitle">' + post.subtitulo + '</h3> </div> <p class="post-meta"> Creado por <i>' + post.nombreCompleto + '</i> el ' + post.fechaCreacion + ' </p> </div> <hr class="my-4" />';
-
-                $('#listaPosts').append(codigo);
+                $('#listaPosts').append(vistaPreviaPost(post));
             }
 
             // Creamos el paginador.
@@ -123,5 +119,4 @@
         }); // Fin ajax
 
     } // Fin repaginar()
-
 </script>

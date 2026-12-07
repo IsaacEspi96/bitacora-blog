@@ -499,9 +499,7 @@
         let option = '<option selected>Seleccione una categoría</option>'
         $('#inputEditarCategoria').append(option)
         for (let categoria of respuesta) {
-          option = '<option value="' + categoria.idCategoria + '">' + categoria.nombreCategoria + '</option>';
-
-          $('#inputEditarCategoria').append(option)
+          $('#inputEditarCategoria').append($('<option>').val(categoria.idCategoria).text(categoria.nombreCategoria));
         } // Fin for
 
       } // Fin else
@@ -563,11 +561,9 @@
         for (let categoria of respuesta) {
 
           if (categoriaArticulo == categoria['idCategoria']) {
-            let option = '<option selected value="' + categoria['idCategoria'] + '">' + categoria['nombreCategoria'] + '</option>';
-            $('#inputEditarCategoria').append(option);
+            $('#inputEditarCategoria').append($('<option selected>').val(categoria['idCategoria']).text(categoria['nombreCategoria']));
           } else {
-            let option = '<option value="' + categoria['idCategoria'] + '">' + categoria['nombreCategoria'] + '</option>';
-            $('#inputEditarCategoria').append(option);
+            $('#inputEditarCategoria').append($('<option>').val(categoria['idCategoria']).text(categoria['nombreCategoria']));
           }
         } // Fin for
 
