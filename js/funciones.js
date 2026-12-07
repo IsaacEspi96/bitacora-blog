@@ -44,8 +44,6 @@ function rehacerMenu(){
                 'orden': 'generaMenu'
             }
         }).done(function(respuesta){
-            //console.log(respuesta);
-            respuesta = JSON.parse(respuesta);
 
             $('#menuSuperior').text('');
             // Añadimos todos los botones al menu superior
