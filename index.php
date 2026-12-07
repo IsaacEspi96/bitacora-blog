@@ -1,4 +1,4 @@
-<?php session_start(); ?>
+<?php require_once __DIR__ . '/includes/sesion.php'; ?>
 
 <!DOCTYPE html>
 <html lang="es">

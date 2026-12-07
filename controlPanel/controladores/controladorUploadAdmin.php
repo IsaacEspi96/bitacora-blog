@@ -1,43 +1,44 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../includes/sesion.php';
 
-require_once __DIR__.'/../../includes/limpiaFormulario.php';
-require_once __DIR__.'/../../clases/usuario.php';
-require_once __DIR__.'/../../clases/claseArchivo.php';
+require_once __DIR__ . '/../../includes/limpiaFormulario.php';
+require_once __DIR__ . '/../../clases/usuario.php';
+require_once __DIR__ . '/../../clases/claseArchivo.php';
 
 $_POST = limpiaFormulario($_POST);
 
-if(count($_FILES)>0){
+exigirRol([1, 2]);
 
-    $carpetaDestino = __DIR__.'/../../uploads/';
+if (count($_FILES) > 0) {
+
+    $carpetaDestino = __DIR__ . '/../../uploads/';
     $nombreOriginal = $_FILES['archivoSubido']['name'];
     $nombreTemporal = $_FILES['archivoSubido']['tmp_name'];
     $codigoError = $_FILES['archivoSubido']['error'];
 
-    if($codigoError != 0){
+    if ($codigoError != 0) {
         // Si hay algún error
         $mensaje = [
             'error' => 'Se produjo un error al subir el archivo.',
             'errorTecnico' => $codigoError
         ];
-        echo json_encode ($mensaje);
+        echo json_encode($mensaje);
         die();
     }
-    
+
 
     $extensionOriginal = pathinfo($nombreOriginal, PATHINFO_EXTENSION);
     $nombreOriginal = pathinfo($nombreOriginal, PATHINFO_FILENAME);
 
     $extensionesPermitidas = ['jpg', 'jpeg', 'png', 'pdf'];
-    if(!in_array($extensionOriginal, $extensionesPermitidas)){
+    if (!in_array($extensionOriginal, $extensionesPermitidas)) {
         // Si la extension del archivo subido no está en las permitidas
 
         $mensaje = [
             'error' => 'La extensión no está permitida. Solo se permiten archivos .jpg, .jpeg, .png o .pdf'
         ];
         echo $mensaje['error'];
-
-    }else{
+    } else {
         // Si la extensión está permitida, seguimos el proceso de subir el archivo
 
         // Ofuscamos el nombre del archivo, y si queremos tambien el de la extensión, para que sea ilegible
@@ -53,14 +54,11 @@ if(count($_FILES)>0){
         move_uploaded_file($nombreTemporal, $rutaFinal);
 
         // Creamos un nuevo objeto archivo de la clase Archivo
-        (isset($_POST['compartido']) && ($_POST['compartido']=='on')) ? $compartido = 1 : $compartido = 0;
+        (isset($_POST['compartido']) && ($_POST['compartido'] == 'on')) ? $compartido = 1 : $compartido = 0;
 
         $archivo = new Archivo();
 
-        // Si no hay nadie con sesion iniciado, ponemos al 1 como placeholder
-        (isset($_SESSION['idUsuario'])) ? $id=$_SESSION['idUsuario'] : $id = 1;
-
-        $archivo->idUsuario = $id;
+        $archivo->idUsuario = idUsuarioActual();
         $archivo->nombreOriginal = $nombreOriginal;
         $archivo->extensionOriginal = $extensionOriginal;
         $archivo->directorio = $carpetaDestino;

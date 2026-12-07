@@ -1,131 +1,98 @@
 <?php
-session_start();
-
-require_once __DIR__.'/../../includes/limpiaFormulario.php';
-require_once __DIR__.'/../../includes/conexionBD.php';
-require_once __DIR__.'/../../clases/clasePost.php';
-require_once __DIR__.'/../../clases/usuario.php';
-require_once __DIR__.'/../../clases/claseCategoria.php';
+require_once __DIR__ . '/../../includes/sesion.php';
+require_once __DIR__ . '/../../includes/limpiaFormulario.php';
+require_once __DIR__ . '/../../clases/clasePost.php';
+require_once __DIR__ . '/../../clases/usuario.php';
+require_once __DIR__ . '/../../clases/claseCategoria.php';
 
 $_POST = limpiaFormulario($_POST);
 
-switch($_POST['orden']){
+exigirRol([1, 2]);
+
+switch($_POST['orden'] ?? ''){
 
     case 'listarPosts':
-
         $post = new Post();
         $listaPosts = $post->listar();
 
         $usuario = new Usuario();
         $categoria = new Categoria();
-        for($n=0; $n<count($listaPosts); $n++){
+        for($n = 0; $n < count($listaPosts); $n++){
             $usuario->idUsuario = $listaPosts[$n]['idUsuario'];
-            $nombre = $usuario->buscarNombre();
-            $listaPosts[$n]['nombreUsuario'] = $nombre;
+            $listaPosts[$n]['nombreUsuario'] = $usuario->buscarNombre();
 
             $categoria->idCategoria = $listaPosts[$n]['idCategoria'];
-            $nombreCategoria = $categoria->buscarNombre();
-            $listaPosts[$n]['nombreCategoria'] = $nombreCategoria;
+            $listaPosts[$n]['nombreCategoria'] = $categoria->buscarNombre();
         }
 
         echo json_encode($listaPosts);
-
     break;
 
     case 'buscarPost':
         $post = new Post();
-        $post->idPost = $_POST['idPost'];
+        $post->idPost = $_POST['idPost'] ?? null;
         $resultado = $post->buscar();
 
         $usuario = new Usuario();
         $usuario->idUsuario = $resultado['idUsuario'];
-        $nombreUsuario = $usuario->buscarNombre();
-        $resultado['nombreUsuario'] = $nombreUsuario;
+        $resultado['nombreUsuario'] = $usuario->buscarNombre();
         $resultado['texto'] = htmlspecialchars_decode($resultado['texto'], ENT_HTML5);
 
         echo json_encode($resultado);
     break;
 
     case 'borrar':
+        $post = new Post();
+        $post->idPost = $_POST['idPost'] ?? null;
 
-        if($_SESSION['idRol']==1){
-            $post = new Post();
-            $post->idPost = $_POST['idPost'];
-            $respuesta = $post->eliminar();
-            echo json_encode($respuesta);
-        }else if($_SESSION['idRol']==2){
-            $post = new Post();
-            $post->idPost = $_POST['idPost'];
+        if(rolActual() !== 1){
             $datosPost = $post->buscar();
-
-            if($_SESSION['idUsuario']==$datosPost['idUsuario']){
-            $respuesta = $post->eliminar();
-            echo json_encode($respuesta);  
-            }else{
-                $respuesta=[
-                'error' => 'No tienes permiso para eliminar este post'
-                ];
-            echo json_encode($respuesta);
+            if(empty($datosPost['idUsuario']) || (int) $datosPost['idUsuario'] !== idUsuarioActual()){
+                http_response_code(403);
+                echo json_encode(['error' => 'No tienes permiso para eliminar este post']);
+                break;
             }
-        }else{
-            $respuesta=[
-                'error' => 'No tienes permiso para eliminar este post'
-            ];
-            echo json_encode($respuesta);
         }
 
+        echo json_encode($post->eliminar());
     break;
 
     case 'listarCategorias':
         $categorias = new Categoria();
-        $listaCategorias = $categorias->listar();
-        echo json_encode($listaCategorias);
+        echo json_encode($categorias->listar());
     break;
 
     case 'guardarPost':
-        
-        // Cancelamos los casos de lector y de editor para un post que no es suyo
-        if($_SESSION['idRol'] == 3){
-            $respuesta=[
-                'error' => 'No tienes permiso para editar este post'
-            ];
-            echo json_encode($respuesta);
-            break;
-        }else if($_SESSION['idRol'] == 2 && $_SESSION['idUsuario'] != $_POST['idUsuario']){
-            $respuesta=[
-                'error' => 'No tienes permiso para editar este post'
-            ];
-            echo json_encode($respuesta);
-            break;
-        }
-
         $post = new Post();
-        $post->idPost = $_POST['idPost'];
-        $post->idCategoria = $_POST['idCategoria'];
-        $post->idUsuario = $_POST['idUsuario'];
-        $post->titulo = $_POST['titulo'];
-        $post->subtitulo = $_POST['subtitulo'];
-        $post->texto = $_POST['texto'];
-        $post->imagenFondo = $_POST['imagenFondo'];
-        $post->fechaCreacion = $_POST['fechaCreacion'];
+        $post->idPost = $_POST['idPost'] ?? '';
+        $post->idCategoria = $_POST['idCategoria'] ?? null;
+        $post->titulo = $_POST['titulo'] ?? '';
+        $post->subtitulo = $_POST['subtitulo'] ?? '';
+        $post->texto = $_POST['texto'] ?? '';
+        $post->imagenFondo = $_POST['imagenFondo'] ?? '';
+        $post->fechaCreacion = $_POST['fechaCreacion'] ?? null;
+        $post->publicado = isset($_POST['publicado']) ? 1 : 0;
 
-        if(isset($_POST['publicado'])){
-            $post->publicado = 1;
-        }else{
-            $post->publicado = 0;
-        }
-
-
-        // Si tenemos un idPost, el post ya existe y hay que editarlo.
-        // Si no, es un post nuevo y hay que crearlo.
-        if($_POST['idPost'] == ''){
-            $post->idUsuario = $_SESSION['idUsuario'];
+        if($post->idPost == ''){
+            $post->idUsuario = idUsuarioActual();
             echo json_encode($post->insertar());
-        }else{
-            echo json_encode($post->editar());
+            break;
         }
 
-    break;
-} // Fin de switch
+        $existente = $post->buscar();
+        if(empty($existente['idUsuario'])){
+            http_response_code(404);
+            echo json_encode(['error' => 'El post no existe']);
+            break;
+        }
 
-?>
+        if(rolActual() !== 1 && (int) $existente['idUsuario'] !== idUsuarioActual()){
+            http_response_code(403);
+            echo json_encode(['error' => 'No tienes permiso para editar este post']);
+            break;
+        }
+
+        $post->idUsuario = $existente['idUsuario'];
+        echo json_encode($post->editar());
+    break;
+}

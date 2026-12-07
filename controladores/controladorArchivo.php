@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . '/../includes/sesion.php';
 
 require_once __DIR__.'/../includes/limpiaFormulario.php';
 require_once __DIR__.'/../clases/usuario.php';

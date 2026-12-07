@@ -1,3 +1,12 @@
+<?php
+require_once __DIR__ . '/../includes/sesion.php';
+
+if (!usuarioConectado() || rolActual() === 3) {
+  header('Location: ' . $_ENV['urlBase'] . '/index.php');
+  exit;
+}
+?>
+
 <!doctype html>
 <html lang="es">
 <!--begin::Head-->
@@ -119,6 +128,10 @@
     include 'includes/sidebar.php';
 
     $seccion = $_GET['seccion'] ?? 'articulos';
+
+    if ($seccion === 'usuarios' && rolActual() !== 1) {
+      $seccion = 'articulos';
+    }
 
     switch ($seccion) {
       case 'usuarios':

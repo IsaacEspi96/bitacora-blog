@@ -1,44 +1,33 @@
 <?php
-session_start();
-
-require_once __DIR__.'/../../includes/limpiaFormulario.php';
-require_once __DIR__.'/../../clases/usuario.php';
-require_once __DIR__.'/../../clases/claseArchivo.php';
+require_once __DIR__ . '/../../includes/sesion.php';
+require_once __DIR__ . '/../../includes/limpiaFormulario.php';
+require_once __DIR__ . '/../../clases/usuario.php';
+require_once __DIR__ . '/../../clases/claseArchivo.php';
 
 $_POST = limpiaFormulario($_POST);
 
-switch($_POST['orden']){
+exigirRol([1, 2]);
+
+switch($_POST['orden'] ?? ''){
 
     case 'listarPorUsuario':
         $archivo = new Archivo();
-        $archivo->idUsuario = $_SESSION['idUsuario'];
-        echo json_encode ($archivo->listarPorUsuario());
+        $archivo->idUsuario = idUsuarioActual();
+        echo json_encode($archivo->listarPorUsuario());
     break;
 
     case 'eliminar':
-
         $archivo = new Archivo();
-        $archivo->idArchivo = $_POST['idArchivo'];
+        $archivo->idArchivo = $_POST['idArchivo'] ?? null;
+        $encontrado = $archivo->buscar();
 
-        // Verificamos que el archivo pertenezca al usuario de la sesión.
-        $respuesta = $archivo->buscar();
-        if(isset($respuesta[0])){
-            if($respuesta[0]['idUsuario'] == $_POST['idUsuario']){
-                echo json_encode ($archivo->eliminar());
-                break;
-            }
+        $puedeEliminar = isset($encontrado[0]) && (rolActual() === 1 || (int) $encontrado[0]['idUsuario'] === idUsuarioActual());
+
+        if($puedeEliminar){
+            echo json_encode($archivo->eliminar());
+        }else{
+            http_response_code(403);
+            echo json_encode(['error' => 'No tiene permisos para eliminar este archivo']);
         }
-
-        $respuesta = [
-            'error' => 'No tiene permisos para eliminar este archivo'
-        ];
-
-        echo json_encode($respuesta);
-
     break;
-    
-} // Fin de switch
-
-
-
-?>
+}

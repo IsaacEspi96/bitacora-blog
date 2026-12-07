@@ -1,10 +1,12 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../includes/sesion.php';
 
 require_once __DIR__.'/../../includes/limpiaFormulario.php';
 require_once __DIR__.'/../../includes/conexionBD.php';
 
 $_POST = limpiaFormulario($_POST);
+
+exigirRol([1, 2, 3]);
 
 switch($_POST['orden']){
 
