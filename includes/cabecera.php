@@ -108,40 +108,36 @@
 </header>
 
 <script>
-    // Usamos jQuery, cargado en el archivo index.php
-
-    // $(document).ready() carga lo dado cuando todo el documento se ha cargado por completo
     $(document).ready(function() {
 
-        // 1. Le damos funcionalidad al botón de aceptar del formulario, y validamos
+        function mensajeError(xhr) {
+            return (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : 'No se pudo completar la operación. Inténtelo de nuevo más tarde.';
+        }
+
         $('#botFormLoginAceptar').click(function(event) {
             event.preventDefault();
-            let usuario = $('#username').val();
-            let contraseña = $('#contraseña').val();
-            let recordar = $('#recordar').is(':checked');
+            $('#username, #contraseña').removeClass('is-invalid');
 
             $.ajax({
                 method: "POST",
                 url: "controladores/controladorUsuario.php",
                 data: {
-                    'username': usuario,
-                    'contraseña': contraseña,
-                    'recordar': recordar,
+                    'username': $('#username').val(),
+                    'contraseña': $('#contraseña').val(),
+                    'recordar': $('#recordar').is(':checked'),
                     'orden': 'validar'
                 }
             }).done(function(respuesta) {
-                //console.log(respuesta);
-                respuesta = JSON.parse(respuesta);
-                if (respuesta.error) {
+                window.location.href = respuesta.destinoSalto;
+            }).fail(function(xhr) {
+                if (xhr.status === 401) {
                     $('#username').addClass('is-invalid');
                     $('#contraseña').addClass('is-invalid');
-
                 } else {
-                    // Mandamos al usuario a la página adminPanel
-                    $(location).attr('href', respuesta['destinoSalto']);
+                    alert(mensajeError(xhr));
                 }
-            }) // Fin función ajax
-        }) // Fin función click
+            });
+        });
 
         $.ajax({
             method: "POST",
@@ -153,30 +149,23 @@
             rehacerMenu();
         });
 
-        // 4. Enviamos código de recuperación en olvidó su contraseña
         $('#botFormRecuperacionAceptar').click(function(event) {
             event.preventDefault();
-
-            let email = $('#email').val();
 
             $.ajax({
                 method: "POST",
                 url: "controladores/controladorUsuario.php",
                 data: {
-                    'email': email,
+                    'email': $('#email').val(),
                     'orden': 'recuperacion'
                 }
             }).done(function(respuesta) {
-                console.log(respuesta);
-                respuesta = JSON.parse(respuesta);
-                if (respuesta.error) {
-                    alert(respuesta.error);
-                } else {
-                    alert(respuesta.exito);
-                    bootstrap.Modal.getInstance(document.getElementById('modalRecuperacion')).hide();
-                }
-            }) // Fin función ajax
-        }) // Fin función click
+                alert(respuesta.exito);
+                bootstrap.Modal.getInstance(document.getElementById('modalRecuperacion')).hide();
+            }).fail(function(xhr) {
+                alert(mensajeError(xhr));
+            });
+        });
 
-    }); // Fin función ready
+    });
 </script>

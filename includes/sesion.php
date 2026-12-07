@@ -42,6 +42,22 @@ function borrarCookieRecuerdo()
     setcookie('autentificadoEnBlog', '', opcionesCookie(time() - 3600));
 }
 
+function iniciarSesion(array $usuario, $porCookie = false)
+{
+    session_regenerate_id(true);
+    $_SESSION['idUsuario'] = (int) $usuario['idUsuario'];
+    $_SESSION['nombreUsuario'] = $usuario['nombreUsuario'];
+    $_SESSION['idRol'] = (int) $usuario['idRol'];
+    $_SESSION['validadoPorCookie'] = (bool) $porCookie;
+}
+
+function cerrarSesionUsuario()
+{
+    unset($_SESSION['idUsuario'], $_SESSION['nombreUsuario'], $_SESSION['idRol'], $_SESSION['validadoPorCookie']);
+    session_regenerate_id(true);
+    borrarCookieRecuerdo();
+}
+
 function usuarioConectado()
 {
     return isset($_SESSION['idUsuario'], $_SESSION['idRol']);

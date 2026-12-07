@@ -1,61 +1,64 @@
 <?php
-require_once __DIR__ . '/../../includes/sesion.php';
-require_once __DIR__ . '/../../includes/limpiaFormulario.php';
+require_once __DIR__ . '/../../includes/api.php';
 require_once __DIR__ . '/../../clases/usuario.php';
 
-$_POST = limpiaFormulario($_POST);
+exigirRol([1]);
 
 $nombresRol = [1 => 'Administrador', 2 => 'Editor', 3 => 'Lector'];
 
 switch($_POST['orden'] ?? ''){
 
     case 'listarUsuarios':
-        exigirRol([1]);
-
         $usuario = new Usuario();
-        $listaUsuarios = $usuario->listar();
+        $lista = $usuario->listar();
 
-        for($i = 0; $i < count($listaUsuarios); $i++){
-            $listaUsuarios[$i]['nombreRol'] = $nombresRol[(int) $listaUsuarios[$i]['idRol']] ?? '';
-            unset($listaUsuarios[$i]['contraseña'], $listaUsuarios[$i]['cookie']);
+        foreach($lista as &$fila){
+            $fila['nombreRol'] = $nombresRol[(int) $fila['idRol']] ?? '';
         }
+        unset($fila);
 
-        echo json_encode($listaUsuarios);
-    break;
+        responder($lista);
 
     case 'buscarUsuario':
-        exigirRol([1]);
-
-        $usuario = new Usuario();
-        $usuario->idUsuario = $_POST['idUsuario'] ?? null;
-        $resultado = $usuario->buscar();
-        unset($resultado['contraseña'], $resultado['cookie']);
-
-        echo json_encode($resultado);
-    break;
-
-    case 'borrar':
-        exigirRol([1]);
-
-        if((int) ($_POST['idUsuario'] ?? 0) === idUsuarioActual()){
-            http_response_code(400);
-            echo json_encode(['error' => 'No puedes eliminar tu propio usuario']);
-            break;
+        $idUsuario = enteroPositivo($_POST['idUsuario'] ?? null);
+        if($idUsuario === null){
+            responderError('Identificador no válido.');
         }
 
-        $usuario = new Usuario();
-        $usuario->idUsuario = $_POST['idUsuario'] ?? null;
-        echo json_encode($usuario->eliminar());
-    break;
+        $fila = (new Usuario($idUsuario))->buscar();
+        if($fila === null){
+            responderError('El usuario no existe.', 404);
+        }
 
-    case 'guardarUsuario':
-        exigirRol([1]);
-        http_response_code(501);
-        echo json_encode(['error' => 'Función pendiente de implementar']);
-    break;
+        $fila['nombreRol'] = $nombresRol[(int) $fila['idRol']] ?? '';
 
-    case 'identificar':
-        exigirRol([1, 2, 3]);
-        echo idUsuarioActual();
-    break;
+        responder($fila);
+
+    case 'borrar':
+        $idUsuario = enteroPositivo($_POST['idUsuario'] ?? null);
+        if($idUsuario === null){
+            responderError('Identificador no válido.');
+        }
+
+        if($idUsuario === idUsuarioActual()){
+            responderError('No puedes eliminar tu propio usuario.');
+        }
+
+        try{
+            $borrados = (new Usuario($idUsuario))->eliminar();
+        }catch(PDOException $error){
+            if((int) ($error->errorInfo[1] ?? 0) === 1451){
+                responderError('No se puede eliminar un usuario que tiene artículos o archivos asociados.', 409);
+            }
+            throw $error;
+        }
+
+        if($borrados === 0){
+            responderError('El usuario no existe.', 404);
+        }
+
+        responder(['exito' => 'El usuario se eliminó correctamente.']);
+
+    default:
+        responderError('Orden no válida.');
 }

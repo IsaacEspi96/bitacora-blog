@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../includes/sesion.php';
+require_once __DIR__ . '/../includes/api.php';
 require_once __DIR__ . '/../includes/limpiaFormulario.php';
 require_once __DIR__ . '/../clases/usuario.php';
 require_once __DIR__ . '/../clases/claseCodigoRecuperacion.php';
@@ -8,63 +8,60 @@ require_once __DIR__ . '/../includes/enviarEmail.php';
 $_POST = limpiaFormulario($_POST);
 
 $patronPassword = '/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z0-9\s])[^\s]{8,}$/';
+$errorPassword = 'La contraseña debe tener al menos ocho caracteres, con mayúsculas, minúsculas, un número y un carácter especial, y sin espacios.';
+$errorEnlace = 'El enlace no es válido o ha caducado.';
 
 switch ($_POST['orden'] ?? '') {
 
     case 'revisarCookies':
-        if (!isset($_COOKIE['autentificadoEnBlog'])) {
+        $token = $_COOKIE['autentificadoEnBlog'] ?? '';
+
+        if ($token === '') {
             if (!empty($_SESSION['validadoPorCookie'])) {
-                $usuario = new Usuario();
-                $usuario->cerrarSesion();
+                cerrarSesionUsuario();
             }
-            echo json_encode(['estado' => 'No hay cookies de autentificación en el navegador']);
-            break;
+            responder(['estado' => 'No hay cookies de autentificación en el navegador']);
         }
 
         $usuario = new Usuario();
-        $usuario->cookie = hash('sha256', $_COOKIE['autentificadoEnBlog']);
-        $respuesta = $usuario->compruebaCookie();
+        $usuario->cookie = hash('sha256', $token);
+        $fila = $usuario->buscarPorCookie();
 
-        if (isset($respuesta['sinCoindidencias'])) {
+        if ($fila === null) {
             if (!empty($_SESSION['validadoPorCookie'])) {
-                $usuario->cerrarSesion();
+                cerrarSesionUsuario();
             } else {
                 borrarCookieRecuerdo();
             }
-            echo json_encode(['estado' => 'La cookie de autentificación no es válida']);
-            break;
+            responder(['estado' => 'La cookie de autentificación no es válida']);
         }
 
-        if (isset($respuesta['error'])) {
-            echo json_encode(['error' => $respuesta['error']]);
-            break;
+        if (idUsuarioActual() !== (int) $fila['idUsuario']) {
+            iniciarSesion($fila, true);
+            $usuario->idUsuario = $fila['idUsuario'];
+            $usuario->setUltimoAcceso();
         }
 
-        echo json_encode([
-            'nombreUsuario' => $usuario->nombreUsuario,
-            'avatar' => $usuario->avatar
+        responder([
+            'nombreUsuario' => $fila['nombreUsuario'],
+            'avatar' => $fila['avatar']
         ]);
-        break;
 
     case 'validar':
         $usuario = new Usuario();
         $usuario->username = $_POST['username'] ?? '';
         $usuario->contraseña = $_POST['contraseña'] ?? '';
-        $validacion = $usuario->validar();
+        $fila = $usuario->validar();
 
-        if (!isset($validacion['exito'])) {
+        if ($fila === null) {
             usleep(400000);
-            echo json_encode(['error' => $validacion['error'] ?? 'Usuario o contraseña incorrectos.']);
-            break;
+            responderError('Usuario o contraseña incorrectos.', 401);
         }
 
-        session_regenerate_id(true);
+        iniciarSesion($fila);
 
-        if ((int) $usuario->idRol === 3) {
-            $validacion['destinoSalto'] = $_ENV['urlBase'];
-        } else {
-            $validacion['destinoSalto'] = $_ENV['urlBase'] . '/controlPanel/index.php';
-        }
+        $usuario->idUsuario = $fila['idUsuario'];
+        $usuario->setUltimoAcceso();
 
         if (($_POST['recordar'] ?? '') === 'true') {
             $token = bin2hex(random_bytes(32));
@@ -73,39 +70,50 @@ switch ($_POST['orden'] ?? '') {
             crearCookieRecuerdo($token);
         }
 
-        echo json_encode($validacion);
-        break;
+        $destino = ((int) $fila['idRol'] === 3) ? $_ENV['urlBase'] : $_ENV['urlBase'] . '/controlPanel/index.php';
+
+        responder([
+            'exito' => 'Usuario validado.',
+            'destinoSalto' => $destino
+        ]);
 
     case 'desconectar':
-        $usuario = new Usuario();
-        echo json_encode($usuario->cerrarSesion());
-        break;
+        if (usuarioConectado() && isset($_COOKIE['autentificadoEnBlog'])) {
+            $usuario = new Usuario(idUsuarioActual());
+            $usuario->cookie = null;
+            $usuario->guardaCookie();
+        }
+
+        cerrarSesionUsuario();
+
+        responder(['exito' => 'La sesión se ha cerrado correctamente.']);
 
     case 'recuperacion':
-        $respuestaGenerica = ['exito' => 'Si el correo está registrado, recibirá un mensaje con las instrucciones.'];
-
         $email = trim($_POST['email'] ?? '');
+
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            echo json_encode(['error' => 'Introduzca un correo electrónico válido.']);
-            break;
+            responderError('Introduzca un correo electrónico válido.');
         }
+
+        $respuestaGenerica = ['exito' => 'Si el correo está registrado, recibirá un mensaje con las instrucciones.'];
 
         $codigo = new CodigoRecuperacion();
         $codigo->limpiar();
 
         $usuario = new Usuario();
         $usuario->email = $email;
-        $encontrado = $usuario->buscarId();
+        $fila = $usuario->buscarPorEmail();
 
-        if (!isset($encontrado[0]['idUsuario'])) {
-            echo json_encode($respuestaGenerica);
-            break;
+        if ($fila === null) {
+            responder($respuestaGenerica);
         }
+
+        $codigo->idUsuario = $fila['idUsuario'];
+        $codigo->eliminarDeUsuario();
 
         $token = bin2hex(random_bytes(32));
         $codigo->codigo = hash('sha256', $token);
         $codigo->caducidad = (new DateTime('+1 hour'))->format('Y-m-d H:i:s');
-        $codigo->idUsuario = $encontrado[0]['idUsuario'];
         $codigo->insertar();
 
         $url = $_ENV['urlBase'] . '/restablecer.php?codigo=' . $token;
@@ -118,60 +126,68 @@ switch ($_POST['orden'] ?? '') {
             error_log('Bitácora: no se pudo enviar el email de recuperación: ' . ($resultado['error_tecnico'] ?? ''));
         }
 
-        echo json_encode($respuestaGenerica);
-        break;
+        responder($respuestaGenerica);
 
     case 'comprobarCodigo':
         $codigo = new CodigoRecuperacion();
         $codigo->codigo = hash('sha256', (string) ($_POST['codigo'] ?? ''));
-        $resultado = $codigo->existe();
+        $fila = $codigo->buscarVigente();
 
-        if (isset($resultado['error']) || count($resultado) === 0) {
-            echo json_encode(['fracaso' => 'El enlace no es válido o ha caducado. <br><br> Por favor, solicite un nuevo código.']);
-            break;
+        if ($fila === null) {
+            responderError($errorEnlace, 404);
         }
 
-        echo json_encode(['username' => $resultado[0]['username']]);
-        break;
+        responder(['username' => $fila['username']]);
 
     case 'editarPassword':
         $password = $_POST['password1'] ?? '';
 
         if ($password !== ($_POST['password2'] ?? null)) {
-            echo json_encode(['error' => 'Las contraseñas no coinciden.']);
-            break;
+            responderError('Las contraseñas no coinciden.');
         }
 
         if (!preg_match($patronPassword, $password)) {
-            echo json_encode(['error' => 'La contraseña debe tener al menos ocho caracteres, con mayúsculas, minúsculas, un número y un carácter especial, y sin espacios.']);
-            break;
+            responderError($errorPassword);
         }
 
         $codigo = new CodigoRecuperacion();
         $codigo->codigo = hash('sha256', (string) ($_POST['codigo'] ?? ''));
-        $resultado = $codigo->existe();
+        $fila = $codigo->buscarVigente();
 
-        if (isset($resultado['error']) || count($resultado) === 0) {
-            echo json_encode(['error' => 'El enlace no es válido o ha caducado.']);
-            break;
+        if ($fila === null) {
+            responderError($errorEnlace, 404);
         }
 
-        $usuario = new Usuario();
-        $usuario->idUsuario = $resultado[0]['idUsuario'];
+        $codigo->idCodigo = $fila['idCodigo'];
+        $codigo->idUsuario = $fila['idUsuario'];
+
+        $usuario = new Usuario($fila['idUsuario']);
         $usuario->contraseña = $password;
-        $cambio = $usuario->editarPassword();
+        $usuario->cookie = null;
 
-        if (!isset($cambio['exito'])) {
-            echo json_encode(['error' => 'No se pudo cambiar la contraseña.']);
-            break;
+        $pdo = conexionBD();
+        $pdo->beginTransaction();
+
+        try {
+            if ($codigo->eliminar() === 0) {
+                $pdo->rollBack();
+                responderError($errorEnlace, 404);
+            }
+
+            $usuario->editarPassword();
+            $usuario->guardaCookie();
+            $codigo->eliminarDeUsuario();
+
+            $pdo->commit();
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
         }
 
-        $usuario->cookie = null;
-        $usuario->guardaCookie();
+        responder(['exito' => 'La contraseña se ha cambiado correctamente.']);
 
-        $codigo->idCodigo = $resultado[0]['idCodigo'];
-        $codigo->eliminar();
-
-        echo json_encode(['exito' => 'La contraseña se ha cambiado correctamente.']);
-        break;
+    default:
+        responderError('Orden no válida.');
 }

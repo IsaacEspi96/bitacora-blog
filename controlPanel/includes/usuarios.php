@@ -296,8 +296,6 @@ function creaTabla(){
             'orden': 'listarUsuarios'
         }
     }).done(function(respuesta){
-      console.log(respuesta);
-      respuesta = JSON.parse(respuesta);
 
         // Usamos Tabulator, cargado en el index
         var table = new Tabulator("#postTable", {

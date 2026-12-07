@@ -63,18 +63,16 @@
                 'orden': 'botonesAdmin'
             }
         }).done(function(respuesta) {
-            //console.log(respuesta);
-            respuesta = JSON.parse(respuesta);
-
             if (respuesta.idRol == 1) {
-                // Si es admin, añadimos más botones a la sidebar
                 $('#menuIzquierdo').append(respuesta.botones);
             } else if (respuesta.idRol == 3) {
-                // Si es lector, lo redirigimos al blog
                 window.location.href = respuesta.redireccion;
             }
+        }).fail(function(xhr) {
+            if (xhr.status === 401) {
+                window.location.href = '../index.php';
+            }
+        });
 
-        }); // Fin función done
-
-    }); // Fin document.ready
+    });
 </script>
