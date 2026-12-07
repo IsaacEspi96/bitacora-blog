@@ -1,74 +1,75 @@
 <?php
 require_once __DIR__ . '/../../includes/sesion.php';
-
 require_once __DIR__ . '/../../includes/limpiaFormulario.php';
-require_once __DIR__ . '/../../clases/usuario.php';
 require_once __DIR__ . '/../../clases/claseArchivo.php';
-
-$_POST = limpiaFormulario($_POST);
 
 exigirRol([1, 2]);
 
-if (count($_FILES) > 0) {
+$_POST = limpiaFormulario($_POST);
 
-    $carpetaDestino = __DIR__ . '/../../uploads/';
-    $nombreOriginal = $_FILES['archivoSubido']['name'];
-    $nombreTemporal = $_FILES['archivoSubido']['tmp_name'];
-    $codigoError = $_FILES['archivoSubido']['error'];
+function rechazarSubida($codigo, $mensaje)
+{
+    http_response_code($codigo);
+    echo json_encode(['error' => $mensaje]);
+    exit;
+}
 
-    if ($codigoError != 0) {
-        // Si hay algún error
-        $mensaje = [
-            'error' => 'Se produjo un error al subir el archivo.',
-            'errorTecnico' => $codigoError
-        ];
-        echo json_encode($mensaje);
-        die();
-    }
+if (!isset($_FILES['archivoSubido'])) {
+    rechazarSubida(400, 'No se ha recibido ningún archivo.');
+}
 
+$subido = $_FILES['archivoSubido'];
 
-    $extensionOriginal = pathinfo($nombreOriginal, PATHINFO_EXTENSION);
-    $nombreOriginal = pathinfo($nombreOriginal, PATHINFO_FILENAME);
+if ($subido['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($subido['tmp_name'])) {
+    rechazarSubida(400, 'Se produjo un error al subir el archivo.');
+}
 
-    $extensionesPermitidas = ['jpg', 'jpeg', 'png', 'pdf'];
-    if (!in_array($extensionOriginal, $extensionesPermitidas)) {
-        // Si la extension del archivo subido no está en las permitidas
+if ($subido['size'] > 2 * 1024 * 1024) {
+    rechazarSubida(413, 'El archivo supera el máximo permitido de 2 MB.');
+}
 
-        $mensaje = [
-            'error' => 'La extensión no está permitida. Solo se permiten archivos .jpg, .jpeg, .png o .pdf'
-        ];
-        echo $mensaje['error'];
-    } else {
-        // Si la extensión está permitida, seguimos el proceso de subir el archivo
+$tiposPermitidos = [
+    'image/jpeg' => 'jpg',
+    'image/png' => 'png',
+    'application/pdf' => 'pdf'
+];
 
-        // Ofuscamos el nombre del archivo, y si queremos tambien el de la extensión, para que sea ilegible
-        $extensionCifrada = hash('md5', uniqid());         // O tan solo uniqid()
-        $nombreCifrado = hash('md5', uniqid());
-        $nombreUnico = $nombreCifrado . '.' . $extensionCifrada;
-        //echo 'extension: '.$extension.'<br>';
-        //echo 'nombre: '.$nombreUnico;
+$mime = (new finfo(FILEINFO_MIME_TYPE))->file($subido['tmp_name']);
 
-        $rutaFinal = $carpetaDestino . $nombreUnico;        // uploads/nombreUnico
+if (!isset($tiposPermitidos[$mime])) {
+    rechazarSubida(415, 'Tipo de archivo no permitido. Solo se aceptan jpg, png y pdf.');
+}
 
-        // Subimos el archivo a la ruta final (nombre del archivo, ruta final)
-        move_uploaded_file($nombreTemporal, $rutaFinal);
+$nombreOriginal = pathinfo($subido['name'], PATHINFO_FILENAME);
+$nombreOriginal = preg_replace('/[^\p{L}\p{N} ._-]/u', '_', $nombreOriginal);
+$nombreOriginal = mb_substr($nombreOriginal, 0, 100);
+if ($nombreOriginal === '') {
+    $nombreOriginal = 'archivo';
+}
 
-        // Creamos un nuevo objeto archivo de la clase Archivo
-        (isset($_POST['compartido']) && ($_POST['compartido'] == 'on')) ? $compartido = 1 : $compartido = 0;
+$nombreCifrado = bin2hex(random_bytes(16));
+$extensionCifrada = bin2hex(random_bytes(8));
+$rutaFinal = __DIR__ . '/../../uploads/' . $nombreCifrado . '.' . $extensionCifrada;
 
-        $archivo = new Archivo();
+if (!move_uploaded_file($subido['tmp_name'], $rutaFinal)) {
+    rechazarSubida(500, 'No se pudo guardar el archivo en el servidor.');
+}
 
-        $archivo->idUsuario = idUsuarioActual();
-        $archivo->nombreOriginal = $nombreOriginal;
-        $archivo->extensionOriginal = $extensionOriginal;
-        $archivo->directorio = $carpetaDestino;
-        $archivo->nombreCifrado = $nombreCifrado;
-        $archivo->extensionCifrada = $extensionCifrada;
-        $archivo->fechaSubida = null;   // La fecha ya la guarda la clase
-        $archivo->compartido = $compartido;
+$archivo = new Archivo();
+$archivo->idUsuario = idUsuarioActual();
+$archivo->nombreOriginal = $nombreOriginal;
+$archivo->extensionOriginal = $tiposPermitidos[$mime];
+$archivo->directorio = 'uploads/';
+$archivo->nombreCifrado = $nombreCifrado;
+$archivo->extensionCifrada = $extensionCifrada;
+$archivo->fechaSubida = null;
+$archivo->compartido = (($_POST['compartido'] ?? '') === 'on') ? 1 : 0;
 
-        $resultado = $archivo->insertar();
-        echo json_encode($resultado);
-        die();
-    }
-} // Fin si se ha enviado un archivo
+$resultado = $archivo->insertar();
+
+if (isset($resultado['error'])) {
+    unlink($rutaFinal);
+    rechazarSubida(500, 'No se pudo registrar el archivo.');
+}
+
+echo json_encode($resultado);

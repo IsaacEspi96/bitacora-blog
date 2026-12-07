@@ -1,29 +1,29 @@
 <?php
 
-// Usamos ruta absoluta, para que siempre sea válida desde otros archivos y en cualquier pc
-require_once __DIR__.'/../includes/conexionBD.php';
-// Equivalente a require_once 'c:/laragon/www/Bitacora/includes/conexionBD.php';
+require_once __DIR__ . '/../includes/conexionBD.php';
 
-
-class CodigoRecuperacion{
+class CodigoRecuperacion
+{
     public $idCodigo;
     public $codigo;
     public $caducidad;
     public $idUsuario;
 
-    function __construct($idCodigo=null, $codigo=null, $caducidad=null, $idUsuario=null){
+    function __construct($idCodigo = null, $codigo = null, $caducidad = null, $idUsuario = null)
+    {
         $this->idCodigo = $idCodigo;
         $this->codigo = $codigo;
         $this->caducidad = $caducidad;
         $this->idUsuario = $idUsuario;
     } // Fin __construct()
 
-    public function insertar(){
+    public function insertar()
+    {
         $conexion = conexionBD();
-        if(is_array($conexion)){
+        if (is_array($conexion)) {
             return $conexion;
-        }else{
-            try{
+        } else {
+            try {
                 $consulta = $conexion->prepare("INSERT INTO codigosrecuperacion (idCodigo, codigo, caducidad, idUsuario) VALUES (:idCodigo, :codigo, :caducidad, :idUsuario)");
                 $consulta->bindParam(':idCodigo', $this->idCodigo);
                 $consulta->bindParam(':codigo', $this->codigo);
@@ -35,7 +35,7 @@ class CodigoRecuperacion{
                     'exito_tecnico' => $conexion->lastInsertId()
                 ];
                 return $respuesta;
-            }catch(PDOException $error){
+            } catch (PDOException $error) {
                 $respuesta = [
                     'error' => 'Ocurrió un error al crear un código de recuperación.',
                     'error_tecnico' => $error
@@ -46,13 +46,14 @@ class CodigoRecuperacion{
         }
     } // Fin insertar()
 
-    public function limpiar(){
+    public function limpiar()
+    {
         $conexion = conexionBD();
-        if(is_array($conexion)){
+        if (is_array($conexion)) {
             return $conexion;
-        }else{
-            try{
-                $consulta = $conexion->prepare("DELETE FROM codigosrecuperacion WHERE caducidad < CURDATE()");
+        } else {
+            try {
+                $consulta = $conexion->prepare("DELETE FROM codigosrecuperacion WHERE caducidad < NOW()");
                 $consulta->execute();
 
                 $respuesta = [
@@ -61,8 +62,7 @@ class CodigoRecuperacion{
                 ];
 
                 return $respuesta;
-
-            }catch(PDOException $error){
+            } catch (PDOException $error) {
                 $respuesta = [
                     'error' => 'Ocurrió un error al limpiar los códigos de recuperación.',
                     'error_tecnico' => $error
@@ -74,20 +74,20 @@ class CodigoRecuperacion{
         }
     } // Fin limpiar()
 
-    public function existe(){
+    public function existe()
+    {
         $conexion = conexionBD();
-        if(is_array($conexion)){
+        if (is_array($conexion)) {
             return $conexion;
-        }else{
-            try{
-                $consulta = $conexion->prepare("SELECT a.idCodigo, b.idUsuario, b.username FROM codigosrecuperacion AS a INNER JOIN usuarios AS b ON a.idUsuario=b.idUsuario WHERE codigo = :codigo");
+        } else {
+            try {
+                $consulta = $conexion->prepare("SELECT a.idCodigo, b.idUsuario, b.username FROM codigosrecuperacion AS a INNER JOIN usuarios AS b ON a.idUsuario=b.idUsuario WHERE a.codigo = :codigo AND a.caducidad > NOW()");
 
                 $consulta->bindParam(':codigo', $this->codigo);
                 $consulta->execute();
 
                 return $consulta->fetchAll(PDO::FETCH_ASSOC);
-
-            }catch(PDOException $error){
+            } catch (PDOException $error) {
                 $respuesta = [
                     'error' => 'Ocurrió un error al comprobar si existe el código.<br><br> Por favor, vuelva a intentarlo generando otro código.',
                     'error_tecnico' => $error
@@ -99,13 +99,14 @@ class CodigoRecuperacion{
         } // Fin else
     } // Fin existe()
 
-    public function eliminar(){
+    public function eliminar()
+    {
         $conexion = conexionBD();
 
-        if(is_array($conexion)){
+        if (is_array($conexion)) {
             return $conexion;
-        }else{
-            try{
+        } else {
+            try {
 
                 $consulta = $conexion->prepare("DELETE FROM codigosrecuperacion WHERE idCodigo=:idCodigo");
                 $consulta->bindParam(':idCodigo', $this->idCodigo);
@@ -118,14 +119,14 @@ class CodigoRecuperacion{
                 ];
 
                 return $respuesta;
-            //return [];
+                //return [];
 
-            }catch(PDOException $error){
+            } catch (PDOException $error) {
                 $respuesta = [
-                            'error' => 'Ocurrió un error al eliminar el código del usuario.',
-                            'error_tecnico' => $error
-                            ];
-                
+                    'error' => 'Ocurrió un error al eliminar el código del usuario.',
+                    'error_tecnico' => $error
+                ];
+
                 $conexion = null;
                 return $respuesta;
             }
@@ -133,5 +134,3 @@ class CodigoRecuperacion{
     } // Fin eliminar()
 
 } // Fin de la clase CodigoRecuperacion
-
-?>

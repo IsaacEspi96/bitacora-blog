@@ -361,7 +361,7 @@
             if(archivo.extensionOriginal == 'pdf'){
               modulo += '<i class="bi bi-file-earmark-pdf-fill text-warning display-5 mb-3" aria-hidden="true"></i>';
             }else{
-              modulo += '<img src="'+'http://localhost/Bitacora/download/'+archivo.idArchivo+'/'+archivo.nombreOriginal+'.'+archivo.extensionOriginal+'" class="display-5 mb-3">';
+              modulo += '<img src="'+'../download/'+archivo.idArchivo+'/'+archivo.nombreOriginal+'.'+archivo.extensionOriginal+'" class="display-5 mb-3">';
             }
             
             modulo += `<p class="card-title fw-medium small text-break mb-0">

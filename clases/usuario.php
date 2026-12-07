@@ -1,11 +1,12 @@
 <?php
 
 // Usamos ruta absoluta, para que siempre sea válida desde otros archivos y en cualquier pc
-require_once __DIR__.'/../includes/conexionBD.php';
+require_once __DIR__ . '/../includes/conexionBD.php';
 // Equivalente a require_once 'c:/laragon/www/Bitacora/includes/conexionBD.php';
 
 
-class Usuario{
+class Usuario
+{
     public $idUsuario;
     public $username;
     public $contraseña;
@@ -19,7 +20,8 @@ class Usuario{
     public $idRol;
     public $cookie;
 
-    function __construct($idUsuario=null, $username=null, $contraseña=null, $nombreUsuario=null, $apellido1=null, $apellido2=null, $email=null, $avatar=null, $fechaRegistro=null, $ultimoAcceso=null, $idRol=null, $cookie=null){
+    function __construct($idUsuario = null, $username = null, $contraseña = null, $nombreUsuario = null, $apellido1 = null, $apellido2 = null, $email = null, $avatar = null, $fechaRegistro = null, $ultimoAcceso = null, $idRol = null, $cookie = null)
+    {
         $this->idUsuario = $idUsuario;
         $this->username = $username;
         $this->contraseña = $contraseña;
@@ -34,20 +36,21 @@ class Usuario{
         $this->cookie = $cookie;
     } // Fin __construct()
 
-    public function insertar(){
+    public function insertar()
+    {
 
         $conexion = conexionBD();
 
-        if(is_array($conexion)){
+        if (is_array($conexion)) {
             return $conexion;
-        }else{
-            try{
+        } else {
+            try {
                 // Comprobamos que el username esté libre
                 $consulta = $conexion->prepare("SELECT * FROM usuarios WHERE username= :username");
                 $consulta->bindParam(':username', $this->username);
                 $consulta->execute();
                 $resultado = $consulta->fetchAll(PDO::FETCH_ASSOC);
-                if(count($resultado)>0){
+                if (count($resultado) > 0) {
                     $respuesta = ['error' => 'El nombre de usuario ya existe.'];
                     return $respuesta;
                 }
@@ -57,7 +60,7 @@ class Usuario{
                 $consulta->bindParam(':email', $this->email);
                 $consulta->execute();
                 $resultado = $consulta->fetchAll(PDO::FETCH_ASSOC);
-                if(count($resultado)>0){
+                if (count($resultado) > 0) {
                     $respuesta = ['error' => 'Ya existe un usuario con este correo.'];
                     return $respuesta;
                 }
@@ -77,7 +80,7 @@ class Usuario{
                 $consulta->bindParam(':email', $this->email);
                 $consulta->bindParam(':avatar', $this->avatar);
 
-                $fechaRegistro=date('Y/m/d');
+                $fechaRegistro = date('Y/m/d');
                 $consulta->bindParam(':fechaRegistro', $fechaRegistro);
 
                 $consulta->bindParam(':ultimoAcceso', $this->ultimoAcceso);
@@ -92,8 +95,7 @@ class Usuario{
                 ];
 
                 return $respuesta;
-
-            }catch(PDOException $error){
+            } catch (PDOException $error) {
                 $respuesta = [
                     'error' => 'Ocurrió un error al crear al usuario.',
                     'error_tecnico' => $error
@@ -105,38 +107,39 @@ class Usuario{
         } // Fin else
     } // Fin insertar()
 
-    public function listar(){
+    public function listar()
+    {
         $conexion = conexionBD();
 
-        if(is_array($conexion)){
+        if (is_array($conexion)) {
             return $conexion;
-        }else{
-            try{
+        } else {
+            try {
                 $consulta = $conexion->prepare("SELECT * FROM usuarios");
                 $consulta->execute();
 
                 $resultado = $consulta->fetchAll(PDO::FETCH_ASSOC);
                 return $resultado;
-
-            }catch(PDOException $error){
+            } catch (PDOException $error) {
                 $respuesta = [
-                            'error' => 'Ocurrió un error al obtener el listado de usuarios.',
-                            'error_tecnico' => $error
-                            ];
-                
+                    'error' => 'Ocurrió un error al obtener el listado de usuarios.',
+                    'error_tecnico' => $error
+                ];
+
                 $conexion = null;
                 return $respuesta;
             }
         } // Fin else
     } // Fin listar()
 
-    public function eliminar(){
+    public function eliminar()
+    {
         $conexion = conexionBD();
 
-        if(is_array($conexion)){
+        if (is_array($conexion)) {
             return $conexion;
-        }else{
-            try{
+        } else {
+            try {
 
                 $consulta = $conexion->prepare("DELETE FROM usuarios WHERE idUsuario=:idUsuario");
                 $consulta->bindParam(':idUsuario', $this->idUsuario);
@@ -149,27 +152,28 @@ class Usuario{
                 ];
 
                 return $respuesta;
-            //return [];
+                //return [];
 
-            }catch(PDOException $error){
+            } catch (PDOException $error) {
                 $respuesta = [
-                            'error' => 'Ocurrió un error al eliminar al usuario.',
-                            'error_tecnico' => $error
-                            ];
-                
+                    'error' => 'Ocurrió un error al eliminar al usuario.',
+                    'error_tecnico' => $error
+                ];
+
                 $conexion = null;
                 return $respuesta;
             }
         } // Fin else
     } // Fin eliminar()
 
-    public function editar(){
+    public function editar()
+    {
         $conexion = conexionBD();
 
-        if(is_array($conexion)){
+        if (is_array($conexion)) {
             return $conexion;
-        }else{
-            try{
+        } else {
+            try {
                 $consulta = $conexion->prepare("UPDATE usuarios SET username=:username, contraseña=:contrasena, nombreUsuario=:nombreUsuario, apellido1=:apellido1, apellido2=:apellido2, email=:email, avatar=:avatar, fechaRegistro=:fechaRegistro, ultimoAcceso=:ultimoAcceso, idRol=:idRol, cookie=:cookie WHERE idUsuario=:idUsuario");
 
                 $consulta->bindParam(':idUsuario', $this->idUsuario);
@@ -193,26 +197,26 @@ class Usuario{
                 ];
 
                 return $respuesta;
-
-            }catch(PDOException $error){
+            } catch (PDOException $error) {
                 $respuesta = [
-                            'error' => 'Ocurrió un error al editar al usuario.',
-                            'error_tecnico' => $error
+                    'error' => 'Ocurrió un error al editar al usuario.',
+                    'error_tecnico' => $error
                 ];
-                
+
                 $conexion = null;
                 return $respuesta;
             }
         } // Fin else
     } // Fin editar()
 
-    public function editarPassword(){
+    public function editarPassword()
+    {
         $conexion = conexionBD();
 
-        if(is_array($conexion)){
+        if (is_array($conexion)) {
             return $conexion;
-        }else{
-            try{
+        } else {
+            try {
                 $consulta = $conexion->prepare("UPDATE usuarios SET contraseña=:contrasena WHERE idUsuario=:idUsuario");
 
                 $consulta->bindParam(':idUsuario', $this->idUsuario);
@@ -226,28 +230,28 @@ class Usuario{
                 ];
 
                 return $respuesta;
-
-            }catch(PDOException $error){
+            } catch (PDOException $error) {
                 $respuesta = [
-                            'error' => 'Ocurrió un error al editar la contraseña del usuario.',
-                            'error_tecnico' => $error->getMessage()
+                    'error' => 'Ocurrió un error al editar la contraseña del usuario.',
+                    'error_tecnico' => $error->getMessage()
                 ];
-                
+
                 $conexion = null;
                 return $respuesta;
             }
         } // Fin else
     } // Fin editarPassword()
 
-    public function buscar(){
+    public function buscar()
+    {
         // De momento solo buscamos por idUsuario
 
         $conexion = conexionBD();
 
-        if(is_array($conexion)){
+        if (is_array($conexion)) {
             return $conexion;
-        }else{
-            try{
+        } else {
+            try {
                 $consulta = $conexion->prepare("SELECT * FROM usuarios WHERE idUsuario=:idUsuario");
 
                 $consulta->bindParam(':idUsuario', $this->idUsuario);
@@ -255,14 +259,13 @@ class Usuario{
                 $consulta->execute();
 
                 $respuesta = $consulta->fetchAll(PDO::FETCH_ASSOC);
-                if(!isset($respuesta[0])){
+                if (!isset($respuesta[0])) {
                     $respuesta = [
                         'error' => 'No se encontró al usuario.'
                     ];
                 }
                 return $respuesta;
-
-            }catch(PDOException $error){
+            } catch (PDOException $error) {
                 $respuesta = [
                     'error' => 'Ocurrió un error al buscar al usuario.',
                     'error_tecnico' => $error
@@ -274,13 +277,14 @@ class Usuario{
         } // Fin else
     } // Fin buscar()
 
-    public function validar(){
+    public function validar()
+    {
         $conexion = conexionBD();
 
-        if(is_array($conexion)){
+        if (is_array($conexion)) {
             return $conexion;
-        }else{
-            try{
+        } else {
+            try {
 
                 $consulta = $conexion->prepare("SELECT * FROM usuarios WHERE username= :username");
                 $consulta->bindParam(':username', $this->username);
@@ -289,14 +293,14 @@ class Usuario{
                 $resultado = $consulta->fetchAll(PDO::FETCH_ASSOC);
 
                 // Si el usuario no existe
-                if(count($resultado)==0){
+                if (count($resultado) == 0) {
                     $respuesta = ['error' => 'Usuario o contrasena incorrectos.'];
                     return $respuesta;
                 }
 
                 $pass = $resultado[0]['contraseña'];
 
-                if(password_verify($this->contraseña, $pass)){
+                if (password_verify($this->contraseña, $pass)) {
                     // La pass es correcta, el usuario está validado
 
                     // Actualizamos variables y también el objeto actual, para que se sepa qué usuario tiene sesión iniciado en cualquier página del proyecto
@@ -330,7 +334,7 @@ class Usuario{
                         'idUsuario' => $resultado[0]['idUsuario']
                     ];
                     return $respuesta;
-                }else{
+                } else {
                     // pass incorrecta
                     // Eliminamos los datos por si hubiera alguna sesión iniciado si alguien ha introducido mal la contraseña
                     unset($_SESSION['idUsuario']);
@@ -352,26 +356,27 @@ class Usuario{
                     $respuesta = ['error' => 'Usuario o contrasena incorrectos.'];
                     return $respuesta;
                 }
-            }catch(PDOException $error){
+            } catch (PDOException $error) {
                 $respuesta = [
                     'error' => 'Ocurrió un error al validar al usuario.',
                     'error_tecnico' => $error
                 ];
-                
+
                 $conexion = null;
                 return $respuesta;
             }
         } // Fin else
     } // Fin validar()
 
-    public function setUltimoAcceso(){
+    public function setUltimoAcceso()
+    {
 
         $conexion = conexionBD();
 
-        if(is_array($conexion)){
+        if (is_array($conexion)) {
             return $conexion;
-        }else{
-            try{
+        } else {
+            try {
                 $consulta = $conexion->prepare("UPDATE usuarios SET ultimoAcceso= :ultimoAcceso WHERE idUsuario= :idUsuario");
                 $consulta->bindParam(':ultimoAcceso', $this->ultimoAcceso);
                 $consulta->bindParam(':idUsuario', $this->idUsuario);
@@ -383,13 +388,12 @@ class Usuario{
                 ];
 
                 return $respuesta;
-
-            }catch(PDOException $error){
+            } catch (PDOException $error) {
                 $respuesta = [
                     'error' => 'No se puedo actualizar la fecha del último login.',
                     'error_tecnico' => $error
                 ];
-                
+
                 $conexion = null;
                 return $respuesta;
             }
@@ -397,14 +401,15 @@ class Usuario{
 
     } // Fin setUltimoAcceso()
 
-    public function guardaCookie(){
+    public function guardaCookie()
+    {
 
         $conexion = conexionBD();
 
-        if(is_array($conexion)){
+        if (is_array($conexion)) {
             return $conexion;
-        }else{
-            try{
+        } else {
+            try {
                 $consulta = $conexion->prepare("UPDATE usuarios SET cookie=:cookie WHERE idUsuario=:idUsuario");
                 $consulta->bindParam(':idUsuario', $this->idUsuario);
                 $consulta->bindParam(':cookie', $this->cookie);
@@ -416,7 +421,7 @@ class Usuario{
                 ];
 
                 return $respuesta;
-            }catch(PDOException $error){
+            } catch (PDOException $error) {
                 $respuesta = [
                     'error' => 'Ocurrió un error al guadar la cookie del usuario.',
                     'error_tecnico' => $error
@@ -429,19 +434,20 @@ class Usuario{
 
     } // Fin guardaCookie()
 
-    public function compruebaCookie(){
+    public function compruebaCookie()
+    {
         $conexion = conexionBD();
 
-        if(is_array($conexion)){
+        if (is_array($conexion)) {
             return $conexion;
-        }else{
-            try{
+        } else {
+            try {
                 $consulta = $conexion->prepare("SELECT * FROM usuarios WHERE cookie=:cookie");
                 $consulta->bindParam(':cookie', $this->cookie);
                 $consulta->execute();
                 $resultado = $consulta->fetchAll(PDO::FETCH_ASSOC);
 
-                if(count($resultado)>0){
+                if (count($resultado) > 0) {
                     // Si se ha encontrado usuario con esa cookie, validamos el usuario y actualizamos sus datos
 
                     // Actualizamos variables y también el objeto actual, para que se sepa qué usuario tiene sesión iniciado en cualquier página del proyecto
@@ -449,7 +455,7 @@ class Usuario{
                     $_SESSION['nombreUsuario'] = $resultado[0]['nombreUsuario'];
                     $_SESSION['idRol'] = $resultado[0]['idRol'];
                     $_SESSION['cookieUsuario'] = $resultado[0]['cookie'];
-                    $_SESSION['validadoPorCookie']=true;
+                    $_SESSION['validadoPorCookie'] = true;
 
                     $this->idUsuario = $resultado[0]['idUsuario'];
                     $this->username = $resultado[0]['username'];
@@ -475,7 +481,7 @@ class Usuario{
                         'nombreUsuario' => $resultado[0]['nombreUsuario']
                     ];
                     return $respuesta;
-                }else{
+                } else {
                     // Si no hay usuarios con esta cookie
                     $respuesta = [
                         'sinCoindidencias' => 'La cookie no se encuentra en la base de datos.'
@@ -483,8 +489,7 @@ class Usuario{
 
                     return $respuesta;
                 };
-
-            }catch(PDOException $error){
+            } catch (PDOException $error) {
                 $respuesta = [
                     'error' => 'Ocurrió un error al comprobar la cookie.',
                     'error_tecnico' => $error
@@ -496,32 +501,31 @@ class Usuario{
         } // Fin else
     } // Fin compruebaCookie()
 
-    public function cerrarSesion(){
-        
+    public function cerrarSesion()
+    {
         unset($_SESSION['idUsuario']);
         unset($_SESSION['nombreUsuario']);
         unset($_SESSION['idRol']);
         unset($_SESSION['cookieUsuario']);
         unset($_SESSION['validadoPorCookie']);
 
-        $respuesta = [
+        session_regenerate_id(true);
+        borrarCookieRecuerdo();
+
+        return [
             'exito' => 'La sesión se ha cerrado correctamente'
         ];
-
-        // Caducamos la cookie
-        setcookie ("autentificadoEnBlog", "", time() - 3600);
-
-        return $respuesta;
     } // Fin cerrarSesion()
 
-    public function buscarNombre(){
+    public function buscarNombre()
+    {
 
         $conexion = conexionBD();
 
-        if(is_array($conexion)){
+        if (is_array($conexion)) {
             return $conexion;
-        }else{
-            try{
+        } else {
+            try {
                 $consulta = $conexion->prepare("SELECT nombreUsuario, apellido1 FROM usuarios WHERE idUsuario=:idUsuario");
 
                 $consulta->bindParam(':idUsuario', $this->idUsuario);
@@ -529,10 +533,9 @@ class Usuario{
                 $consulta->execute();
 
                 $datos = $consulta->fetchAll(PDO::FETCH_ASSOC);
-                $nombre = $datos[0]['nombreUsuario'].' '.$datos[0]['apellido1'];
+                $nombre = $datos[0]['nombreUsuario'] . ' ' . $datos[0]['apellido1'];
                 return $nombre;
-
-            }catch(PDOException $error){
+            } catch (PDOException $error) {
                 $respuesta = [
                     'error' => 'Ocurrió un error al buscar al usuario.',
                     'error_tecnico' => $error
@@ -544,22 +547,22 @@ class Usuario{
         } // Fin else
     } // Fin buscarNombre()
 
-    public function buscarId(){
+    public function buscarId()
+    {
 
         $conexion = conexionBD();
 
-        if(is_array($conexion)){
+        if (is_array($conexion)) {
             return $conexion;
-        }else{
-            try{
+        } else {
+            try {
                 $consulta = $conexion->prepare("SELECT * FROM usuarios WHERE email = :email");
 
                 $consulta->bindParam(':email', $this->email);
                 $consulta->execute();
 
                 return $consulta->fetchAll(PDO::FETCH_ASSOC);
-
-            }catch(PDOException $error){
+            } catch (PDOException $error) {
                 $respuesta = [
                     'error' => 'Ocurrió un error al buscar al usuario.',
                     'error_tecnico' => $error
@@ -578,5 +581,3 @@ class Usuario{
 $usuario = new Usuario('2', 'vitorino', '1234', 'Victor', 'Rodriguez', 'Camacho', 'vitorino@hotmail.com', 'avatar', '2026-07-20', '2026-07-20', '3');
 $usuario->insertar();
 */
-
-?>
