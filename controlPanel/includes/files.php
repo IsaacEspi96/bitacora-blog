@@ -40,187 +40,174 @@
       <!--begin::Row-->
       <div class="row">
 
-          <div id="galeria" class="galeria">
-              <!-- File browser -->
-              <div class="col-lg-12">
-                <div class="card">
+        <div id="galeria" class="galeria">
+          <!-- File browser -->
+          <div class="col-lg-12">
+            <div class="card">
 
-                  <!-- Header -->
-                  <div class="card-header d-flex flex-wrap gap-2 align-items-center">
+              <!-- Header -->
+              <div class="card-header d-flex flex-wrap gap-2 align-items-center">
 
-                    <button type="button" id="botSubirArchivo" class="btn btn-primary" onClick="subirArchivo()"><i class="bi bi-cloud-upload"></i> Subir Archivo </button>
+                <button type="button" id="botSubirArchivo" class="btn btn-primary" onClick="subirArchivo()"><i class="bi bi-cloud-upload"></i> Subir Archivo </button>
 
-                    <div class="input-group input-group-sm" style="width: 14rem">
-                      <span class="input-group-text">
-                        <i class="bi bi-search" aria-hidden="true"></i>
-                      </span>
-                      <input
-                        type="search"
-                        class="form-control"
-                        placeholder="Search files&hellip;"
-                        aria-label="Search files"
-                      />
-                    </div>
-
-                    <div class="btn-group btn-group-sm" role="group" aria-label="View">
-                      <input type="radio" class="btn-check" name="view" id="view-grid" checked />
-                      <label class="btn btn-outline-secondary" for="view-grid">
-                        <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>
-                      </label>
-                      <input type="radio" class="btn-check" name="view" id="view-list" />
-                      <label class="btn btn-outline-secondary" for="view-list">
-                        <i class="bi bi-list-ul" aria-hidden="true"></i>
-                      </label>
-                    </div>
-
-                  </div>
-
-                  <div class="card-body">
-                    <!-- Grid view -->
-                    <div id="grid-view" class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3">
-                      <!-- Archivos en modo tarjeta -->
-                    </div>
-
-                    <!-- List view -->
-                    <div id="list-view" class="d-none">
-                      <div class="table-responsive">
-                        <table class="table align-middle mb-0">
-                          <thead>
-                            <tr>
-                              <th>Name</th>
-                              <th>Size</th>
-                              <th>Modified</th>
-                              <th class="text-end">Actions</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-
-                            <!--Primer Archivo-->
-                            <tr>
-                              <td>
-                                <i
-                                  class="bi bi-folder-fill text-warning me-2"
-                                  aria-hidden="true"
-                                ></i>
-                                Customer interviews
-                              </td>
-                              <td>—</td>
-                              <td>Today</td>
-                              <td class="text-end">
-                                <div class="btn-group btn-group-sm">
-                                  <button
-                                    class="btn btn-outline-secondary"
-                                    type="button"
-                                    title="Download"
-                                  >
-                                    <i class="bi bi-download" aria-hidden="true"></i>
-                                  </button>
-                                  <button
-                                    class="btn btn-outline-secondary"
-                                    type="button"
-                                    title="Share"
-                                  >
-                                    <i class="bi bi-share" aria-hidden="true"></i>
-                                  </button>
-                                  <button
-                                    class="btn btn-outline-danger"
-                                    type="button"
-                                    title="Delete"
-                                  >
-                                    <i class="bi bi-trash" aria-hidden="true"></i>
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-
-                            <!-- Segundo Archivo -->
-                            <tr>
-                              <td>
-                                <i
-                                  class="bi bi-folder-fill text-warning me-2"
-                                  aria-hidden="true"
-                                ></i>
-                                Q2 planning
-                                <span class="badge text-bg-info ms-2"> Shared </span>
-                              </td>
-                              <td>—</td>
-                              <td>Yesterday</td>
-                              <td class="text-end">
-                                <div class="btn-group btn-group-sm">
-                                  <button
-                                    class="btn btn-outline-secondary"
-                                    type="button"
-                                    title="Download"
-                                  >
-                                    <i class="bi bi-download" aria-hidden="true"></i>
-                                  </button>
-                                  <button
-                                    class="btn btn-outline-secondary"
-                                    type="button"
-                                    title="Share"
-                                  >
-                                    <i class="bi bi-share" aria-hidden="true"></i>
-                                  </button>
-                                  <button
-                                    class="btn btn-outline-danger"
-                                    type="button"
-                                    title="Delete"
-                                  >
-                                    <i class="bi bi-trash" aria-hidden="true"></i>
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-
-                            <!-- Tercer Archivo -->
-                            <tr>
-                              <td>
-                                <i
-                                  class="bi bi-file-earmark-pdf-fill text-danger me-2"
-                                  aria-hidden="true"
-                                ></i>
-                                design-review.pdf
-                              </td>
-                              <td>1.4 MB</td>
-                              <td>10:42 AM</td>
-                              <td class="text-end">
-                                <div class="btn-group btn-group-sm">
-                                  <button
-                                    class="btn btn-outline-secondary"
-                                    type="button"
-                                    title="Download"
-                                  >
-                                    <i class="bi bi-download" aria-hidden="true"></i>
-                                  </button>
-                                  <button
-                                    class="btn btn-outline-secondary"
-                                    type="button"
-                                    title="Share"
-                                  >
-                                    <i class="bi bi-share" aria-hidden="true"></i>
-                                  </button>
-                                  <button
-                                    class="btn btn-outline-danger"
-                                    type="button"
-                                    title="Delete"
-                                  >
-                                    <i class="bi bi-trash" aria-hidden="true"></i>
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-
-                  </div>
-
-                  <div class="card-footer text-secondary small">3 items</div>
+                <div class="input-group input-group-sm" style="width: 14rem">
+                  <span class="input-group-text">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                  </span>
+                  <input
+                    type="search"
+                    class="form-control"
+                    placeholder="Search files&hellip;"
+                    aria-label="Search files" />
                 </div>
+
+                <div class="btn-group btn-group-sm" role="group" aria-label="View">
+                  <input type="radio" class="btn-check" name="view" id="view-grid" checked />
+                  <label class="btn btn-outline-secondary" for="view-grid">
+                    <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>
+                  </label>
+                  <input type="radio" class="btn-check" name="view" id="view-list" />
+                  <label class="btn btn-outline-secondary" for="view-list">
+                    <i class="bi bi-list-ul" aria-hidden="true"></i>
+                  </label>
+                </div>
+
               </div>
+
+              <div class="card-body">
+                <!-- Grid view -->
+                <div id="grid-view" class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3">
+                  <!-- Archivos en modo tarjeta -->
+                </div>
+
+                <!-- List view -->
+                <div id="list-view" class="d-none">
+                  <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                      <thead>
+                        <tr>
+                          <th>Name</th>
+                          <th>Size</th>
+                          <th>Modified</th>
+                          <th class="text-end">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+
+                        <!--Primer Archivo-->
+                        <tr>
+                          <td>
+                            <i
+                              class="bi bi-folder-fill text-warning me-2"
+                              aria-hidden="true"></i>
+                            Customer interviews
+                          </td>
+                          <td>—</td>
+                          <td>Today</td>
+                          <td class="text-end">
+                            <div class="btn-group btn-group-sm">
+                              <button
+                                class="btn btn-outline-secondary"
+                                type="button"
+                                title="Download">
+                                <i class="bi bi-download" aria-hidden="true"></i>
+                              </button>
+                              <button
+                                class="btn btn-outline-secondary"
+                                type="button"
+                                title="Share">
+                                <i class="bi bi-share" aria-hidden="true"></i>
+                              </button>
+                              <button
+                                class="btn btn-outline-danger"
+                                type="button"
+                                title="Delete">
+                                <i class="bi bi-trash" aria-hidden="true"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+
+                        <!-- Segundo Archivo -->
+                        <tr>
+                          <td>
+                            <i
+                              class="bi bi-folder-fill text-warning me-2"
+                              aria-hidden="true"></i>
+                            Q2 planning
+                            <span class="badge text-bg-info ms-2"> Shared </span>
+                          </td>
+                          <td>—</td>
+                          <td>Yesterday</td>
+                          <td class="text-end">
+                            <div class="btn-group btn-group-sm">
+                              <button
+                                class="btn btn-outline-secondary"
+                                type="button"
+                                title="Download">
+                                <i class="bi bi-download" aria-hidden="true"></i>
+                              </button>
+                              <button
+                                class="btn btn-outline-secondary"
+                                type="button"
+                                title="Share">
+                                <i class="bi bi-share" aria-hidden="true"></i>
+                              </button>
+                              <button
+                                class="btn btn-outline-danger"
+                                type="button"
+                                title="Delete">
+                                <i class="bi bi-trash" aria-hidden="true"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+
+                        <!-- Tercer Archivo -->
+                        <tr>
+                          <td>
+                            <i
+                              class="bi bi-file-earmark-pdf-fill text-danger me-2"
+                              aria-hidden="true"></i>
+                            design-review.pdf
+                          </td>
+                          <td>1.4 MB</td>
+                          <td>10:42 AM</td>
+                          <td class="text-end">
+                            <div class="btn-group btn-group-sm">
+                              <button
+                                class="btn btn-outline-secondary"
+                                type="button"
+                                title="Download">
+                                <i class="bi bi-download" aria-hidden="true"></i>
+                              </button>
+                              <button
+                                class="btn btn-outline-secondary"
+                                type="button"
+                                title="Share">
+                                <i class="bi bi-share" aria-hidden="true"></i>
+                              </button>
+                              <button
+                                class="btn btn-outline-danger"
+                                type="button"
+                                title="Delete">
+                                <i class="bi bi-trash" aria-hidden="true"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+              </div>
+
+              <div class="card-footer text-secondary small">3 items</div>
+            </div>
           </div>
+        </div>
       </div>
       <!--end::Row-->
       <!--begin::Row-->
@@ -248,7 +235,6 @@
         <form action="controladores/controladorUploadAdmin.php" class="dropzone" id="myDropzone"></form>
 
         <script>
-          
           Dropzone.options.myDropzone = {
             uploadMultiple: false,
             maxFileSize: 2,
@@ -257,7 +243,6 @@
             acceptFiles: 'jpg, png, jpeg, pdf',
             dictDefaultMessage: 'Arrastre archivos o haga click.<br> Solo se aceptan jpg, png, jpeg y pdf'
           };
-
         </script>
 
       </div>
@@ -298,7 +283,7 @@
   <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
     <div id="toastHeader" class="toast-header text-white">
       <span id="toastIcono"></span>
-      <strong id="toastTitulo"class="me-auto">Información</strong>
+      <strong id="toastTitulo" class="me-auto">Información</strong>
       <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
     </div>
     <div id="toastMensaje" class="toast-body">
@@ -308,104 +293,86 @@
 </div>
 
 <script>
-  let idUsuario = 0;
+  generaGaleria();
 
-  // Cogemos el idUsuario activo, simplemente llamándolo en el controlador por la sesión
-  $.ajax({
-      method: "POST",
-      url: "controladores/controladorUserAdmin.php",
-      data:{
-          "orden": "identificar",
-      },
-    }).done(function(respuesta){
-      idUsuario = respuesta;
+  function escaparHtml(texto) {
+    return $('<div>').text(texto).html();
+  }
 
-      // Generamos la galería, cuando ya hemos identificado al usuario
-      generaGaleria();
-  });
-
-  // Función para mostrar todos los archivos del usuario
-  function generaGaleria(){
+  function generaGaleria() {
     $('#grid-view').html('');
 
     $.ajax({
-        method: "POST",
-        url: "controladores/controladorFilesAdmin.php",
-        data:{
-            "orden": "listarPorUsuario",
-        },
-    }).done(function(respuesta){
-      respuesta= JSON.parse(respuesta);
-        if(respuesta.error_tecnico){
-          $('#grid-view').text(respuesta.error);
-          $('#list-view').text(respuesta.error);
-          console.log(respuesta.error_tecnico);
-        }else{
+      method: "POST",
+      url: "controladores/controladorFilesAdmin.php",
+      data: {
+        "orden": "listar"
+      }
+    }).done(function(respuesta) {
+      let modulo = '';
 
-          let modulo = '';
-          for(let archivo of respuesta){
-            modulo += '<div class="col">';
+      for (let archivo of respuesta) {
+        const nombreCompleto = archivo.nombreOriginal + '.' + archivo.extensionOriginal;
+        const urlArchivo = '../download/' + archivo.idArchivo + '/' + encodeURIComponent(nombreCompleto);
 
-            if(archivo.compartido){
-              modulo += '<a class="card text-center text-decoration-none text-body h-100 position-relative border border-3 border-info">';
-              modulo += `<span class="badge text-bg-info position-absolute top-0 end-0 m-2">
-                  <i class="bi bi-people-fill me-1" aria-hidden="true"></i>
-                    Compartido
-                  </span>`;
-            }else{
-              modulo += '<a class="card text-center text-decoration-none text-body h-100 position-relative border border-3 border-info-subtle">';
-            }
+        modulo += '<div class="col">';
 
-            modulo += '<div class="card-body d-flex flex-column justify-content-center pb-2">';
+        if (archivo.compartido) {
+          modulo += '<a class="card text-center text-decoration-none text-body h-100 position-relative border border-3 border-info">';
+          modulo += `<span class="badge text-bg-info position-absolute top-0 end-0 m-2">
+              <i class="bi bi-people-fill me-1" aria-hidden="true"></i>
+                Compartido
+              </span>`;
+        } else {
+          modulo += '<a class="card text-center text-decoration-none text-body h-100 position-relative border border-3 border-info-subtle">';
+        }
 
-            if(archivo.extensionOriginal == 'pdf'){
-              modulo += '<i class="bi bi-file-earmark-pdf-fill text-warning display-5 mb-3" aria-hidden="true"></i>';
-            }else{
-              modulo += '<img src="'+'../download/'+archivo.idArchivo+'/'+archivo.nombreOriginal+'.'+archivo.extensionOriginal+'" class="display-5 mb-3">';
-            }
-            
-            modulo += `<p class="card-title fw-medium small text-break mb-0">
-                    ${archivo.nombreOriginal}.${archivo.extensionOriginal}
-                      </p>
-                    </div>`;
-            modulo += `<div class="card-footer bg-transparent small text-secondary py-2">
-                      <div class="d-flex justify-content-between align-items-center gap-2">
-                        <span class="text-truncate" title="—">`;
+        modulo += '<div class="card-body d-flex flex-column justify-content-center pb-2">';
 
-            if(archivo.idUsuario == idUsuario){
-              modulo +=`<div>
-                          <i class="bi bi-pencil me-1 text-success" aria-hidden="true" title="Renombrar"></i>
-                          <i class="bi bi-share me-1 text-dark" aria-hidden="true" title="Compartir"></i>
-                          <i class="bi bi-trash me-1 text-danger" aria-hidden="true" title="Borrar" onClick="borrarArchivo(${archivo.idArchivo})"></i>
-                        </div>`;
-            }
+        if (archivo.extensionOriginal == 'pdf') {
+          modulo += '<i class="bi bi-file-earmark-pdf-fill text-warning display-5 mb-3" aria-hidden="true"></i>';
+        } else {
+          modulo += '<img src="' + urlArchivo + '" class="display-5 mb-3">';
+        }
 
-            modulo+= `<div>
-                        <i class="bi bi-link me-1 text-primary" aria-hidden="true" title="Ver enlace"></i>
-                        <i class="bi bi-download me-1 text-warning" aria-hidden="true" title="Descargar"></i>
-                      </div>`;
-            modulo +=  `</span>
-                        <span class="text-truncate" title="${archivo.fechaSubida}"> ${archivo.fechaSubida} </span>
-                      </div>
-                    </div>
-                  </a>
+        modulo += `<p class="card-title fw-medium small text-break mb-0">${escaparHtml(nombreCompleto)}</p>
                 </div>`;
-          } // Fin for
+        modulo += `<div class="card-footer bg-transparent small text-secondary py-2">
+                  <div class="d-flex justify-content-between align-items-center gap-2">
+                    <span class="text-truncate" title="—">`;
 
-          $('#grid-view').html(modulo);
+        if (archivo.puedeBorrar) {
+          modulo += `<div>
+                      <i class="bi bi-pencil me-1 text-success" aria-hidden="true" title="Renombrar"></i>
+                      <i class="bi bi-share me-1 text-dark" aria-hidden="true" title="Compartir"></i>
+                      <i class="bi bi-trash me-1 text-danger" aria-hidden="true" title="Borrar" onClick="borrarArchivo(${archivo.idArchivo})"></i>
+                    </div>`;
+        }
 
-        } // Fin else
-    }); // Fin ajax
+        modulo += `<div>
+                    <i class="bi bi-link me-1 text-primary" aria-hidden="true" title="Ver enlace"></i>
+                    <i class="bi bi-download me-1 text-warning" aria-hidden="true" title="Descargar"></i>
+                  </div>`;
+        modulo += `</span>
+                    <span class="text-truncate" title="${escaparHtml(archivo.fechaSubida)}"> ${escaparHtml(archivo.fechaSubida)} </span>
+                  </div>
+                </div>
+              </a>
+            </div>`;
+      }
+
+      $('#grid-view').html(modulo);
+    });
 
   } // Fin generaGaleria()
 
   // AGREGAR
 
-  function subirArchivo(){
+  function subirArchivo() {
     $('#subirModal').modal('show');
   } // Fin subirArchivo()
 
-  function enviarArchivo(){
+  function enviarArchivo() {
     Dropzone.forElement('#myDropzone').processQueue();
     $('#subirModal').modal('hide');
     generaGaleria();
@@ -413,31 +380,23 @@
 
   // ELIMINAR
 
-  function borrarArchivo(idArchivo){
-    $('#botConfirmarEliminar').attr('onclick', 'confirmarBorrar('+idArchivo+')');
+  function borrarArchivo(idArchivo) {
+    $('#botConfirmarEliminar').attr('onclick', 'confirmarBorrar(' + idArchivo + ')');
     $('#borrarModal').modal('show');
   } // Fin borrarArchivo()
 
-  function confirmarBorrar(idArchivo){
-
+  function confirmarBorrar(idArchivo) {
     $.ajax({
       method: "POST",
       url: "controladores/controladorFilesAdmin.php",
       data: {
         'orden': 'eliminar',
-        'idArchivo': idArchivo,
-        'idUsuario': idUsuario
+        'idArchivo': idArchivo
       }
-    }).done(function(respuesta){
-      console.log(respuesta);
-      respuesta = JSON.parse(respuesta);
-      if(respuesta.error){
-        console.log(respuesta.error);
-      }else{
-        $('#borrarModal').modal('hide');
-        generaGaleria();
-      }
-    }); // Fin ajax
+    }).done(function() {
+      $('#borrarModal').modal('hide');
+      generaGaleria();
+    });
   } // Fin confirmarBorrar()
 
   // Funcionalidad para cambiar la vista de los archivos
@@ -458,9 +417,17 @@
 
   // Funcionalidad de los toast
   function muestraToast() {
-      const toastLiveExample = document.getElementById('liveToast');
-      const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample);
-      toastBootstrap.show();
+    const toastLiveExample = document.getElementById('liveToast');
+    const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample);
+    toastBootstrap.show();
   } // Fin muestraTostada()
 
+  $(document).ajaxError(function(evento, xhr) {
+    const mensaje = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : 'No se pudo completar la operación.';
+    $('#toastTitulo').text('Error');
+    $('#toastMensaje').text(mensaje);
+    $('#toastIcono').html('<i class="bi bi-exclamation-triangle"></i>&nbsp; ');
+    $('#toastHeader').removeClass('bg-success').addClass('bg-danger');
+    muestraToast();
+  });
 </script>

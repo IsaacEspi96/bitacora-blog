@@ -1,33 +1,50 @@
 <?php
-require_once __DIR__ . '/../../includes/sesion.php';
-require_once __DIR__ . '/../../includes/limpiaFormulario.php';
-require_once __DIR__ . '/../../clases/usuario.php';
+require_once __DIR__ . '/../../includes/api.php';
 require_once __DIR__ . '/../../clases/claseArchivo.php';
-
-$_POST = limpiaFormulario($_POST);
 
 exigirRol([1, 2]);
 
 switch($_POST['orden'] ?? ''){
 
-    case 'listarPorUsuario':
+    case 'listar':
         $archivo = new Archivo();
         $archivo->idUsuario = idUsuarioActual();
-        echo json_encode($archivo->listarPorUsuario());
-    break;
+        $lista = $archivo->listarVisibles();
+
+        foreach($lista as &$fila){
+            $fila['puedeBorrar'] = rolActual() === 1 || (int) $fila['idUsuario'] === idUsuarioActual();
+        }
+        unset($fila);
+
+        responder($lista);
 
     case 'eliminar':
-        $archivo = new Archivo();
-        $archivo->idArchivo = $_POST['idArchivo'] ?? null;
-        $encontrado = $archivo->buscar();
-
-        $puedeEliminar = isset($encontrado[0]) && (rolActual() === 1 || (int) $encontrado[0]['idUsuario'] === idUsuarioActual());
-
-        if($puedeEliminar){
-            echo json_encode($archivo->eliminar());
-        }else{
-            http_response_code(403);
-            echo json_encode(['error' => 'No tiene permisos para eliminar este archivo']);
+        $idArchivo = enteroPositivo($_POST['idArchivo'] ?? null);
+        if($idArchivo === null){
+            responderError('Identificador no válido.');
         }
-    break;
+
+        $archivo = new Archivo($idArchivo);
+        $datos = $archivo->buscar();
+        if($datos === null){
+            responderError('El archivo no existe.', 404);
+        }
+
+        if(rolActual() !== 1 && (int) $datos['idUsuario'] !== idUsuarioActual()){
+            responderError('No tiene permisos para eliminar este archivo.', 403);
+        }
+
+        $archivo->nombreCifrado = $datos['nombreCifrado'];
+        $archivo->extensionCifrada = $datos['extensionCifrada'];
+
+        $archivo->eliminar();
+
+        if(!$archivo->borrarFichero()){
+            error_log('Bitácora: no se pudo borrar el fichero ' . $archivo->rutaFisica());
+        }
+
+        responder(['exito' => 'El archivo se eliminó correctamente.']);
+
+    default:
+        responderError('Orden no válida.');
 }

@@ -15,15 +15,12 @@ if (!preg_match('#/download/(\d+)(?:/[^/]*)?$#', $ruta, $coincidencias)) {
     terminarDescarga(404, 'El archivo no existe.');
 }
 
-$arch = new Archivo();
-$arch->idArchivo = (int) $coincidencias[1];
-$encontrado = $arch->buscar();
+$arch = new Archivo((int) $coincidencias[1]);
+$datos = $arch->buscar();
 
-if (!isset($encontrado[0])) {
+if ($datos === null) {
     terminarDescarga(404, 'El archivo no existe.');
 }
-
-$datos = $encontrado[0];
 
 $esPropietario = usuarioConectado() && (int) $datos['idUsuario'] === idUsuarioActual();
 $esAdministrador = usuarioConectado() && rolActual() === 1;
@@ -32,7 +29,7 @@ if ((int) $datos['compartido'] !== 1 && !$esPropietario && !$esAdministrador) {
     terminarDescarga(403, 'No tiene permiso para ver este archivo.');
 }
 
-$rutaReal = __DIR__ . '/../uploads/' . $datos['nombreCifrado'] . '.' . $datos['extensionCifrada'];
+$rutaReal = Archivo::CARPETA . $datos['nombreCifrado'] . '.' . $datos['extensionCifrada'];
 
 if (!is_file($rutaReal)) {
     terminarDescarga(404, 'El archivo no existe.');

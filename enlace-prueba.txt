@@ -1,1 +1,0 @@
-http://localhost/Bitacora/restablecer.php?codigo=427047cf6c1ca876446e3a628ff7d8cb3a6edf5252cf7f43b2695a6f1d614eb9
