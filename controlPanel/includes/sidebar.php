@@ -4,6 +4,7 @@ $esAdmin = rolActual() === 1;
 
 $opciones = [
     ['articulos', 'bi-newspaper', 'Artículos', true],
+    ['categorias', 'bi-boxes', 'Categorías', $esAdmin],
     ['archivos', 'bi-file-earmark-zip-fill', 'Archivos', true],
     ['usuarios', 'bi-people-fill', 'Usuarios', $esAdmin]
 ];

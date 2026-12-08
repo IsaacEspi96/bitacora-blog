@@ -108,13 +108,17 @@ if (!usuarioConectado() || rolActual() === 3) {
 
     $seccion = $_GET['seccion'] ?? 'articulos';
 
-    if ($seccion === 'usuarios' && rolActual() !== 1) {
+    if (in_array($seccion, ['usuarios', 'categorias'], true) && rolActual() !== 1) {
       $seccion = 'articulos';
     }
 
     switch ($seccion) {
       case 'usuarios':
         include 'includes/usuarios.php';
+        break;
+
+      case 'categorias':
+        include 'includes/categorias.php';
         break;
 
       case 'archivos':
