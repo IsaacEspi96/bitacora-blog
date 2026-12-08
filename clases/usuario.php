@@ -146,6 +146,26 @@ class Usuario
         ]);
     }
 
+    public function editarPerfil()
+    {
+        return ejecutarBD("UPDATE usuarios SET nombreUsuario = :nombreUsuario, apellido1 = :apellido1, apellido2 = :apellido2, email = :email WHERE idUsuario = :idUsuario", [
+            ':nombreUsuario' => $this->nombreUsuario,
+            ':apellido1' => $this->apellido1,
+            ':apellido2' => $this->apellido2,
+            ':email' => $this->email,
+            ':idUsuario' => $this->idUsuario
+        ]);
+    }
+
+    public function comprobarPassword()
+    {
+        $filas = consultarBD("SELECT contraseña FROM usuarios WHERE idUsuario = :idUsuario", [
+            ':idUsuario' => $this->idUsuario
+        ]);
+
+        return isset($filas[0]) && password_verify((string) $this->contraseña, $filas[0]['contraseña']);
+    }
+
     public function editarPassword()
     {
         return ejecutarBD("UPDATE usuarios SET contraseña = :contrasena WHERE idUsuario = :idUsuario", [

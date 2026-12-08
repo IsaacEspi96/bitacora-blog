@@ -70,16 +70,22 @@ $rolCabecera = htmlspecialchars(nombreRol(rolActual()), ENT_QUOTES, 'UTF-8');
                         </span>
                     </li>
                     <li>
-                        <hr class="dropdown-divider">
-                    </li>
                     <li>
-                        <button type="button" id="botDesconectar" class="dropdown-item">
-                            <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>
-                            Cerrar sesión
-                        </button>
+                        <a class="dropdown-item" href="index.php?seccion=perfil">
+                            <i class="bi bi-person-circle me-2" aria-hidden="true"></i>
+                            Mi perfil
+                        </a>
                     </li>
-                </ul>
+                    <hr class="dropdown-divider">
             </li>
+            <li>
+                <button type="button" id="botDesconectar" class="dropdown-item">
+                    <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>
+                    Cerrar sesión
+                </button>
+            </li>
+        </ul>
+        </li>
         </ul>
     </div>
 </nav>

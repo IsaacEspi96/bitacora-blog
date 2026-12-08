@@ -3,9 +3,8 @@ require_once __DIR__ . '/../includes/api.php';
 require_once __DIR__ . '/../clases/usuario.php';
 require_once __DIR__ . '/../clases/claseCodigoRecuperacion.php';
 require_once __DIR__ . '/../includes/enviarEmail.php';
+require_once __DIR__ . '/../includes/password.php';
 
-$patronPassword = '/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z0-9\s])[^\s]{8,}$/';
-$errorPassword = 'La contraseña debe tener al menos ocho caracteres, con mayúsculas, minúsculas, un número y un carácter especial, y sin espacios.';
 $errorEnlace = 'El enlace no es válido o ha caducado.';
 
 switch ($_POST['orden'] ?? '') {
@@ -143,8 +142,8 @@ switch ($_POST['orden'] ?? '') {
             responderError('Las contraseñas no coinciden.');
         }
 
-        if (!preg_match($patronPassword, $password)) {
-            responderError($errorPassword);
+        if (!passwordValida($password)) {
+            responderError(mensajePasswordInvalida());
         }
 
         $codigo = new CodigoRecuperacion();

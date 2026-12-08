@@ -117,6 +117,10 @@ if (!usuarioConectado() || rolActual() === 3) {
         include 'includes/usuarios.php';
         break;
 
+      case 'perfil':
+        include 'includes/perfil.php';
+        break;
+
       case 'categorias':
         include 'includes/categorias.php';
         break;

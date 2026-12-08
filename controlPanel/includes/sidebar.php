@@ -3,6 +3,7 @@ $seccionActual = $_GET['seccion'] ?? 'articulos';
 $esAdmin = rolActual() === 1;
 
 $opciones = [
+    ['perfil', 'bi-person-circle', 'Mi perfil', true],
     ['articulos', 'bi-newspaper', 'Artículos', true],
     ['categorias', 'bi-boxes', 'Categorías', $esAdmin],
     ['archivos', 'bi-file-earmark-zip-fill', 'Archivos', true],
