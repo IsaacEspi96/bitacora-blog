@@ -10,12 +10,6 @@ $rolCabecera = htmlspecialchars(nombreRol(rolActual()), ENT_QUOTES, 'UTF-8');
                     <i class="bi bi-list"></i>
                 </a>
             </li>
-            <li class="nav-item d-none d-md-block">
-                <a href="../index.php" class="nav-link">
-                    <i class="bi bi-book me-1" aria-hidden="true"></i>
-                    Ir al blog
-                </a>
-            </li>
         </ul>
 
         <ul class="navbar-nav ms-auto">

@@ -4,18 +4,28 @@ require_once __DIR__ . '/../../clases/claseArchivo.php';
 
 exigirRol([1, 2]);
 
-if (!isset($_FILES['archivoSubido'])) {
+$mensajeTamano = 'El archivo supera el máximo permitido de ' . Archivo::TAMANO_MAXIMO_MB . ' MB.';
+
+if(empty($_FILES) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0){
+    responderError($mensajeTamano, 413);
+}
+
+if(!isset($_FILES['archivoSubido'])){
     responderError('No se ha recibido ningún archivo.');
 }
 
 $subido = $_FILES['archivoSubido'];
 
-if ($subido['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($subido['tmp_name'])) {
+if($subido['error'] === UPLOAD_ERR_INI_SIZE || $subido['error'] === UPLOAD_ERR_FORM_SIZE){
+    responderError($mensajeTamano, 413);
+}
+
+if($subido['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($subido['tmp_name'])){
     responderError('Se produjo un error al subir el archivo.');
 }
 
-if ($subido['size'] > 2 * 1024 * 1024) {
-    responderError('El archivo supera el máximo permitido de 2 MB.', 413);
+if($subido['size'] > Archivo::TAMANO_MAXIMO_MB * 1024 * 1024){
+    responderError($mensajeTamano, 413);
 }
 
 $tiposPermitidos = [
@@ -30,12 +40,7 @@ if (!isset($tiposPermitidos[$mime])) {
     responderError('Tipo de archivo no permitido. Solo se aceptan jpg, png y pdf.', 415);
 }
 
-$nombreOriginal = pathinfo($subido['name'], PATHINFO_FILENAME);
-$nombreOriginal = preg_replace('/[^\p{L}\p{N} ._-]/u', '_', $nombreOriginal);
-$nombreOriginal = mb_substr($nombreOriginal, 0, 100);
-if ($nombreOriginal === '') {
-    $nombreOriginal = 'archivo';
-}
+$nombreOriginal = Archivo::limpiarNombre(pathinfo($subido['name'], PATHINFO_FILENAME));
 
 $archivo = new Archivo();
 $archivo->idUsuario = idUsuarioActual();

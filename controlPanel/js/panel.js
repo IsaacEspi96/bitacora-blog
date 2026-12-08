@@ -1,7 +1,10 @@
 function escaparHtml(texto) {
-  return $("<div>")
-    .text(texto ?? "")
-    .html();
+  return String(texto ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function mensajeError(xhr) {

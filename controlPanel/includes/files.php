@@ -1,399 +1,349 @@
-<!-- Cargas para exportar pdfs -->
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.20/jspdf.plugin.autotable.min.js"></script>
+<?php require_once __DIR__ . '/../../clases/claseArchivo.php'; ?>
 
-<!-- Cargas de editor de texto -->
-<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
-<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
-
-<!-- Carga de dropzone -->
 <script src="https://unpkg.com/dropzone@5/dist/min/dropzone.min.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/dropzone@5/dist/min/dropzone.min.css" type="text/css" />
+<script>
+  Dropzone.autoDiscover = false;
+</script>
 
-<!--begin::App Main-->
 <main class="app-main">
-  <!--begin::App Content Header-->
   <div class="app-content-header">
-    <!--begin::Container-->
     <div class="container-fluid">
-      <!--begin::Row-->
       <div class="row">
         <div class="col-sm-6">
           <h3 class="mb-0">Archivos</h3>
         </div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-end">
-            <li class="breadcrumb-item"><a href="#">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="index.php">Inicio</a></li>
             <li class="breadcrumb-item active" aria-current="page">Archivos</li>
           </ol>
         </div>
       </div>
-      <!--end::Row-->
     </div>
-    <!--end::Container-->
   </div>
-  <!--end::App Content Header-->
-  <!--begin::App Content-->
+
   <div class="app-content">
-    <!--begin::Container-->
     <div class="container-fluid">
-      <!--begin::Row-->
-      <div class="row">
+      <div class="card">
+        <div class="card-header d-flex flex-wrap gap-2 align-items-center">
+          <button type="button" id="botSubirArchivo" class="btn btn-primary">
+            <i class="bi bi-cloud-upload me-1" aria-hidden="true"></i>
+            Subir archivo
+          </button>
 
-        <div id="galeria" class="galeria">
-          <!-- File browser -->
-          <div class="col-lg-12">
-            <div class="card">
-
-              <!-- Header -->
-              <div class="card-header d-flex flex-wrap gap-2 align-items-center">
-
-                <button type="button" id="botSubirArchivo" class="btn btn-primary" onClick="subirArchivo()"><i class="bi bi-cloud-upload"></i> Subir Archivo </button>
-
-                <div class="input-group input-group-sm" style="width: 14rem">
-                  <span class="input-group-text">
-                    <i class="bi bi-search" aria-hidden="true"></i>
-                  </span>
-                  <input
-                    type="search"
-                    class="form-control"
-                    placeholder="Search files&hellip;"
-                    aria-label="Search files" />
-                </div>
-
-                <div class="btn-group btn-group-sm" role="group" aria-label="View">
-                  <input type="radio" class="btn-check" name="view" id="view-grid" checked />
-                  <label class="btn btn-outline-secondary" for="view-grid">
-                    <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>
-                  </label>
-                  <input type="radio" class="btn-check" name="view" id="view-list" />
-                  <label class="btn btn-outline-secondary" for="view-list">
-                    <i class="bi bi-list-ul" aria-hidden="true"></i>
-                  </label>
-                </div>
-
-              </div>
-
-              <div class="card-body">
-                <!-- Grid view -->
-                <div id="grid-view" class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3">
-                  <!-- Archivos en modo tarjeta -->
-                </div>
-
-                <!-- List view -->
-                <div id="list-view" class="d-none">
-                  <div class="table-responsive">
-                    <table class="table align-middle mb-0">
-                      <thead>
-                        <tr>
-                          <th>Name</th>
-                          <th>Size</th>
-                          <th>Modified</th>
-                          <th class="text-end">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-
-                        <!--Primer Archivo-->
-                        <tr>
-                          <td>
-                            <i
-                              class="bi bi-folder-fill text-warning me-2"
-                              aria-hidden="true"></i>
-                            Customer interviews
-                          </td>
-                          <td>—</td>
-                          <td>Today</td>
-                          <td class="text-end">
-                            <div class="btn-group btn-group-sm">
-                              <button
-                                class="btn btn-outline-secondary"
-                                type="button"
-                                title="Download">
-                                <i class="bi bi-download" aria-hidden="true"></i>
-                              </button>
-                              <button
-                                class="btn btn-outline-secondary"
-                                type="button"
-                                title="Share">
-                                <i class="bi bi-share" aria-hidden="true"></i>
-                              </button>
-                              <button
-                                class="btn btn-outline-danger"
-                                type="button"
-                                title="Delete">
-                                <i class="bi bi-trash" aria-hidden="true"></i>
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-
-                        <!-- Segundo Archivo -->
-                        <tr>
-                          <td>
-                            <i
-                              class="bi bi-folder-fill text-warning me-2"
-                              aria-hidden="true"></i>
-                            Q2 planning
-                            <span class="badge text-bg-info ms-2"> Shared </span>
-                          </td>
-                          <td>—</td>
-                          <td>Yesterday</td>
-                          <td class="text-end">
-                            <div class="btn-group btn-group-sm">
-                              <button
-                                class="btn btn-outline-secondary"
-                                type="button"
-                                title="Download">
-                                <i class="bi bi-download" aria-hidden="true"></i>
-                              </button>
-                              <button
-                                class="btn btn-outline-secondary"
-                                type="button"
-                                title="Share">
-                                <i class="bi bi-share" aria-hidden="true"></i>
-                              </button>
-                              <button
-                                class="btn btn-outline-danger"
-                                type="button"
-                                title="Delete">
-                                <i class="bi bi-trash" aria-hidden="true"></i>
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-
-                        <!-- Tercer Archivo -->
-                        <tr>
-                          <td>
-                            <i
-                              class="bi bi-file-earmark-pdf-fill text-danger me-2"
-                              aria-hidden="true"></i>
-                            design-review.pdf
-                          </td>
-                          <td>1.4 MB</td>
-                          <td>10:42 AM</td>
-                          <td class="text-end">
-                            <div class="btn-group btn-group-sm">
-                              <button
-                                class="btn btn-outline-secondary"
-                                type="button"
-                                title="Download">
-                                <i class="bi bi-download" aria-hidden="true"></i>
-                              </button>
-                              <button
-                                class="btn btn-outline-secondary"
-                                type="button"
-                                title="Share">
-                                <i class="bi bi-share" aria-hidden="true"></i>
-                              </button>
-                              <button
-                                class="btn btn-outline-danger"
-                                type="button"
-                                title="Delete">
-                                <i class="bi bi-trash" aria-hidden="true"></i>
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-              </div>
-
-              <div class="card-footer text-secondary small">3 items</div>
-            </div>
+          <div class="input-group input-group-sm" style="width: 14rem">
+            <span class="input-group-text">
+              <i class="bi bi-search" aria-hidden="true"></i>
+            </span>
+            <input id="filtroArchivos" type="search" class="form-control" placeholder="Buscar archivos…" aria-label="Buscar archivos">
           </div>
         </div>
-      </div>
-      <!--end::Row-->
-      <!--begin::Row-->
-      <div class="row">
 
+        <div class="card-body">
+          <div id="galeria" class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3"></div>
+        </div>
+
+        <div class="card-footer text-secondary small" id="contadorArchivos"></div>
       </div>
-      <!-- /.row (main row) -->
     </div>
-    <!--end::Container-->
   </div>
-  <!--end::App Content-->
 </main>
-<!--end::App Main-->
 
-<!-- Modal de subir archivos -->
 <div class="modal fade" id="subirModal" tabindex="-1" aria-labelledby="subirModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
         <h1 class="modal-title fs-5" id="subirModalLabel">Subir archivo</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
       <div class="modal-body">
-
         <form action="controladores/controladorUploadAdmin.php" class="dropzone" id="myDropzone"></form>
 
-        <script>
-          Dropzone.options.myDropzone = {
-            uploadMultiple: false,
-            maxFileSize: 2,
-            paramName: 'archivoSubido',
-            maxFiles: 1,
-            acceptFiles: 'jpg, png, jpeg, pdf',
-            dictDefaultMessage: 'Arrastre archivos o haga click.<br> Solo se aceptan jpg, png, jpeg y pdf'
-          };
-        </script>
-
+        <div class="form-check mt-3">
+          <input class="form-check-input" type="checkbox" id="subirCompartido">
+          <label class="form-check-label" for="subirCompartido">Compartir con los demás usuarios del panel</label>
+        </div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-        <button type="button" class="btn btn-primary" id="botConfirmarSubir" onClick="enviarArchivo()">Subir</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Modal de eliminar archivos -->
+<div class="modal fade" id="renombrarModal" tabindex="-1" aria-labelledby="renombrarModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="formRenombrar" novalidate>
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="renombrarModalLabel">Renombrar archivo</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="renombrarId" value="">
+          <label for="renombrarNombre" class="form-label">Nombre</label>
+          <div class="input-group">
+            <input type="text" class="form-control" id="renombrarNombre" maxlength="100" autocomplete="off" required>
+            <span class="input-group-text" id="renombrarExtension"></span>
+          </div>
+          <div class="form-text">Se admiten letras, números, espacios, punto, guion y guion bajo. Lo demás se sustituye por un guion bajo.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 <div class="modal fade" id="borrarModal" tabindex="-1" aria-labelledby="eliminarModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
         <h1 class="modal-title fs-5" id="eliminarModalLabel">Eliminar un archivo</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
       <div class="modal-body">
-
         <div class="callout callout-danger">
           <p class="mb-0 fw-semibold">¿Está seguro de que desea eliminar este archivo?</p>
           <small class="text-secondary">Esto no se puede deshacer. El archivo desaparecerá para todos los usuarios que lo tengan compartido.</small>
         </div>
-
+        <div>
+          <p class="mb-0 fw-semibold">Archivo</p>
+          <small class="text-secondary" id="borrarNombre"></small>
+        </div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-        <button type="button" class="btn btn-danger" id="botConfirmarEliminar">Confirmar eliminacion</button>
+        <button type="button" class="btn btn-danger" id="botConfirmarEliminar">Confirmar eliminación</button>
       </div>
     </div>
   </div>
 </div>
 
 <script>
-  generaGaleria();
+  $(function() {
+    const urlControlador = 'controladores/controladorFilesAdmin.php';
+    let archivos = [];
 
-  function generaGaleria() {
-    $('#grid-view').html('');
+    const modalSubir = () => bootstrap.Modal.getOrCreateInstance(document.getElementById('subirModal'));
+    const modalRenombrar = () => bootstrap.Modal.getOrCreateInstance(document.getElementById('renombrarModal'));
+    const modalBorrar = () => bootstrap.Modal.getOrCreateInstance(document.getElementById('borrarModal'));
 
-    $.ajax({
-      method: "POST",
-      url: "controladores/controladorFilesAdmin.php",
-      data: {
-        "orden": "listar"
-      }
-    }).done(function(respuesta) {
-      let modulo = '';
+    function nombreCompleto(archivo) {
+      return archivo.nombreOriginal + '.' + archivo.extensionOriginal;
+    }
 
-      for (let archivo of respuesta) {
-        const nombreCompleto = archivo.nombreOriginal + '.' + archivo.extensionOriginal;
-        const urlArchivo = '../download/' + archivo.idArchivo + '/' + encodeURIComponent(nombreCompleto);
+    function urlArchivo(archivo) {
+      return '../download/' + parseInt(archivo.idArchivo, 10) + '/' + encodeURIComponent(nombreCompleto(archivo));
+    }
 
-        modulo += '<div class="col">';
+    function buscarArchivo(id) {
+      return archivos.find(function(archivo) {
+        return parseInt(archivo.idArchivo, 10) === parseInt(id, 10);
+      });
+    }
 
-        if (archivo.compartido) {
-          modulo += '<a class="card text-center text-decoration-none text-body h-100 position-relative border border-3 border-info">';
-          modulo += `<span class="badge text-bg-info position-absolute top-0 end-0 m-2">
-              <i class="bi bi-people-fill me-1" aria-hidden="true"></i>
-                Compartido
-              </span>`;
-        } else {
-          modulo += '<a class="card text-center text-decoration-none text-body h-100 position-relative border border-3 border-info-subtle">';
-        }
+    function tarjetaArchivo(archivo) {
+      const id = parseInt(archivo.idArchivo, 10);
+      const compartido = parseInt(archivo.compartido, 10) === 1;
+      const nombre = escaparHtml(nombreCompleto(archivo));
+      const url = urlArchivo(archivo);
 
-        modulo += '<div class="card-body d-flex flex-column justify-content-center pb-2">';
+      const vista = archivo.extensionOriginal === 'pdf' ?
+        '<div class="d-flex align-items-center justify-content-center" style="height:140px"><i class="bi bi-file-earmark-pdf-fill text-danger display-3" aria-hidden="true"></i></div>' :
+        '<img src="' + url + '" class="card-img-top" style="height:140px;object-fit:cover" alt="' + nombre + '" loading="lazy">';
 
-        if (archivo.extensionOriginal == 'pdf') {
-          modulo += '<i class="bi bi-file-earmark-pdf-fill text-warning display-5 mb-3" aria-hidden="true"></i>';
-        } else {
-          modulo += '<img src="' + urlArchivo + '" class="display-5 mb-3">';
-        }
+      const distintivo = compartido ?
+        '<span class="badge text-bg-info position-absolute top-0 end-0 m-2"><i class="bi bi-people-fill me-1" aria-hidden="true"></i>Compartido</span>' :
+        '';
 
-        modulo += `<p class="card-title fw-medium small text-break mb-0">${escaparHtml(nombreCompleto)}</p>
-                </div>`;
-        modulo += `<div class="card-footer bg-transparent small text-secondary py-2">
-                  <div class="d-flex justify-content-between align-items-center gap-2">
-                    <span class="text-truncate" title="—">`;
+      let acciones = '';
 
-        if (archivo.puedeBorrar) {
-          modulo += `<div>
-                      <i class="bi bi-pencil me-1 text-success" aria-hidden="true" title="Renombrar"></i>
-                      <i class="bi bi-share me-1 text-dark" aria-hidden="true" title="Compartir"></i>
-                      <i class="bi bi-trash me-1 text-danger" aria-hidden="true" title="Borrar" onClick="borrarArchivo(${archivo.idArchivo})"></i>
-                    </div>`;
-        }
-
-        modulo += `<div>
-                    <i class="bi bi-link me-1 text-primary" aria-hidden="true" title="Ver enlace"></i>
-                    <i class="bi bi-download me-1 text-warning" aria-hidden="true" title="Descargar"></i>
-                  </div>`;
-        modulo += `</span>
-                    <span class="text-truncate" title="${escaparHtml(archivo.fechaSubida)}"> ${escaparHtml(archivo.fechaSubida)} </span>
-                  </div>
-                </div>
-              </a>
-            </div>`;
+      if (archivo.puedeModificar) {
+        acciones += '<button type="button" class="btn btn-link btn-sm p-0 me-2 text-success btn-renombrar" data-id="' + id + '" title="Renombrar" aria-label="Renombrar"><i class="bi bi-pencil" aria-hidden="true"></i></button>';
+        acciones += '<button type="button" class="btn btn-link btn-sm p-0 me-2 text-body btn-compartir" data-id="' + id + '" title="' + (compartido ? 'Dejar de compartir' : 'Compartir') + '" aria-label="' + (compartido ? 'Dejar de compartir' : 'Compartir') + '"><i class="bi ' + (compartido ? 'bi-share-fill' : 'bi-share') + '" aria-hidden="true"></i></button>';
       }
 
-      $('#grid-view').html(modulo);
-    });
-
-  } // Fin generaGaleria()
-
-  // AGREGAR
-
-  function subirArchivo() {
-    $('#subirModal').modal('show');
-  } // Fin subirArchivo()
-
-  function enviarArchivo() {
-    Dropzone.forElement('#myDropzone').processQueue();
-    $('#subirModal').modal('hide');
-    generaGaleria();
-  } // Fin enviarArchivo()
-
-  // ELIMINAR
-
-  function borrarArchivo(idArchivo) {
-    $('#botConfirmarEliminar').attr('onclick', 'confirmarBorrar(' + idArchivo + ')');
-    $('#borrarModal').modal('show');
-  } // Fin borrarArchivo()
-
-  function confirmarBorrar(idArchivo) {
-    $.ajax({
-      method: "POST",
-      url: "controladores/controladorFilesAdmin.php",
-      data: {
-        'orden': 'eliminar',
-        'idArchivo': idArchivo
+      if (archivo.puedeEliminar) {
+        acciones += '<button type="button" class="btn btn-link btn-sm p-0 me-2 text-danger btn-borrar" data-id="' + id + '" title="Borrar" aria-label="Borrar"><i class="bi bi-trash" aria-hidden="true"></i></button>';
       }
-    }).done(function() {
-      $('#borrarModal').modal('hide');
-      generaGaleria();
-    });
-  } // Fin confirmarBorrar()
 
-  // Funcionalidad para cambiar la vista de los archivos
-  document.addEventListener('DOMContentLoaded', () => {
-    const grid = document.getElementById('view-grid');
-    const list = document.getElementById('view-list');
-    const gridView = document.getElementById('grid-view');
-    const listView = document.getElementById('list-view');
-    grid.addEventListener('change', () => {
-      gridView.classList.remove('d-none');
-      listView.classList.add('d-none');
+      acciones += '<button type="button" class="btn btn-link btn-sm p-0 me-2 text-primary btn-enlace" data-id="' + id + '" title="Copiar enlace" aria-label="Copiar enlace"><i class="bi bi-link-45deg" aria-hidden="true"></i></button>';
+      acciones += '<a class="btn btn-link btn-sm p-0 text-warning" href="' + url + '?descargar" title="Descargar" aria-label="Descargar"><i class="bi bi-download" aria-hidden="true"></i></a>';
+
+      return '<div class="col"><div class="card text-center h-100 position-relative border border-3 ' + (compartido ? 'border-info' : 'border-info-subtle') + '">' +
+        distintivo +
+        vista +
+        '<div class="card-body py-2"><p class="card-title fw-medium small text-break mb-1">' + nombre + '</p><p class="small text-secondary mb-0 text-truncate">' + escaparHtml(archivo.propietario) + '</p></div>' +
+        '<div class="card-footer bg-transparent small text-secondary py-2"><div class="d-flex justify-content-between align-items-center gap-2"><span>' + acciones + '</span><span class="text-truncate" title="' + escaparHtml(archivo.fechaSubida) + '">' + escaparHtml(archivo.fechaSubida) + '</span></div></div>' +
+        '</div></div>';
+    }
+
+    function pintarGaleria() {
+      const filtro = $('#filtroArchivos').val().trim().toLowerCase();
+
+      const visibles = archivos.filter(function(archivo) {
+        return nombreCompleto(archivo).toLowerCase().includes(filtro);
+      });
+
+      if (visibles.length === 0) {
+        $('#galeria').html('<div class="col-12 text-secondary">' + (archivos.length === 0 ? 'Todavía no hay archivos.' : 'Ningún archivo coincide con la búsqueda.') + '</div>');
+      } else {
+        $('#galeria').html(visibles.map(tarjetaArchivo).join(''));
+      }
+
+      $('#contadorArchivos').text(visibles.length + (visibles.length === 1 ? ' archivo' : ' archivos'));
+    }
+
+    function cargarArchivos() {
+      $.ajax({
+        method: "POST",
+        url: urlControlador,
+        data: {
+          'orden': 'listar'
+        }
+      }).done(function(respuesta) {
+        archivos = respuesta;
+        pintarGaleria();
+      });
+    }
+
+    $('#filtroArchivos').on('input', pintarGaleria);
+
+    $('#galeria').on('click', '.btn-renombrar', function() {
+      const archivo = buscarArchivo($(this).data('id'));
+
+      $('#renombrarId').val(archivo.idArchivo);
+      $('#renombrarNombre').val(archivo.nombreOriginal);
+      $('#renombrarExtension').text('.' + archivo.extensionOriginal);
+      modalRenombrar().show();
     });
-    list.addEventListener('change', () => {
-      listView.classList.remove('d-none');
-      gridView.classList.add('d-none');
+
+    document.getElementById('renombrarModal').addEventListener('shown.bs.modal', function() {
+      $('#renombrarNombre').trigger('select');
     });
+
+    $('#formRenombrar').on('submit', function(evento) {
+      evento.preventDefault();
+
+      $.ajax({
+        method: "POST",
+        url: urlControlador,
+        data: {
+          'orden': 'renombrar',
+          'idArchivo': $('#renombrarId').val(),
+          'nombreOriginal': $('#renombrarNombre').val()
+        }
+      }).done(function(respuesta) {
+        modalRenombrar().hide();
+        mostrarAviso('exito', respuesta.exito);
+        cargarArchivos();
+      });
+    });
+
+    $('#galeria').on('click', '.btn-compartir', function() {
+      const archivo = buscarArchivo($(this).data('id'));
+      const nuevoValor = parseInt(archivo.compartido, 10) === 1 ? 0 : 1;
+
+      $.ajax({
+        method: "POST",
+        url: urlControlador,
+        data: {
+          'orden': 'compartir',
+          'idArchivo': archivo.idArchivo,
+          'compartido': nuevoValor
+        }
+      }).done(function(respuesta) {
+        mostrarAviso('exito', respuesta.exito);
+        cargarArchivos();
+      });
+    });
+
+    $('#galeria').on('click', '.btn-enlace', function() {
+      const archivo = buscarArchivo($(this).data('id'));
+      const enlace = new URL(urlArchivo(archivo), window.location.href).href;
+
+      navigator.clipboard.writeText(enlace).then(function() {
+        mostrarAviso('exito', 'Enlace copiado.');
+      }).catch(function() {
+        window.prompt('Copie el enlace:', enlace);
+      });
+    });
+
+    $('#galeria').on('click', '.btn-borrar', function() {
+      const archivo = buscarArchivo($(this).data('id'));
+
+      $('#borrarNombre').text(nombreCompleto(archivo));
+      $('#botConfirmarEliminar').data('id', archivo.idArchivo);
+      modalBorrar().show();
+    });
+
+    $('#botConfirmarEliminar').on('click', function() {
+      $.ajax({
+        method: "POST",
+        url: urlControlador,
+        data: {
+          'orden': 'eliminar',
+          'idArchivo': $(this).data('id')
+        }
+      }).done(function(respuesta) {
+        mostrarAviso('exito', respuesta.exito);
+        cargarArchivos();
+      }).always(function() {
+        modalBorrar().hide();
+      });
+    });
+
+    $('#botSubirArchivo').on('click', function() {
+      modalSubir().show();
+    });
+
+    const dropzone = new Dropzone('#myDropzone', {
+      url: 'controladores/controladorUploadAdmin.php',
+      paramName: 'archivoSubido',
+      uploadMultiple: false,
+      maxFiles: 1,
+      maxFilesize: <?= (int) Archivo::TAMANO_MAXIMO_MB ?>,
+      acceptedFiles: 'image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf',
+      dictDefaultMessage: 'Arrastre un archivo o haga clic.<br>Solo se aceptan jpg, png y pdf (máximo <?= (int) Archivo::TAMANO_MAXIMO_MB ?> MB).',
+      dictInvalidFileType: 'Tipo de archivo no permitido. Solo jpg, png y pdf.',
+      dictFileTooBig: 'El archivo pesa {{filesize}} MB. El máximo es {{maxFilesize}} MB.',
+      dictMaxFilesExceeded: 'Solo se puede subir un archivo cada vez.',
+      dictResponseError: 'Error del servidor ({{statusCode}}).'
+    });
+
+    dropzone.on('sending', function(archivo, xhr, formData) {
+      formData.append('compartido', $('#subirCompartido').is(':checked') ? 'on' : '');
+    });
+
+    dropzone.on('success', function(archivo, respuesta) {
+      dropzone.removeFile(archivo);
+      modalSubir().hide();
+      mostrarAviso('exito', respuesta.exito);
+      cargarArchivos();
+    });
+
+    dropzone.on('error', function(archivo, mensaje) {
+      let texto = 'No se pudo subir el archivo.';
+
+      if (mensaje && typeof mensaje === 'object' && mensaje.error) {
+        texto = mensaje.error;
+      } else if (typeof mensaje === 'string') {
+        texto = mensaje;
+      }
+
+      dropzone.removeFile(archivo);
+      mostrarAviso('error', texto);
+    });
+
+    document.getElementById('subirModal').addEventListener('hidden.bs.modal', function() {
+      dropzone.removeAllFiles(true);
+      $('#subirCompartido').prop('checked', false);
+    });
+
+    cargarArchivos();
   });
 </script>
