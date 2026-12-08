@@ -78,8 +78,30 @@ function nombreRol($idRol)
     return [1 => 'Administrador', 2 => 'Editor', 3 => 'Lector'][(int) $idRol] ?? '';
 }
 
+function refrescarRolDesdeBD()
+{
+    if (!usuarioConectado()) {
+        return;
+    }
+
+    require_once __DIR__ . '/conexionBD.php';
+
+    $filas = consultarBD("SELECT idRol FROM usuarios WHERE idUsuario = :idUsuario", [
+        ':idUsuario' => idUsuarioActual()
+    ]);
+
+    if (!isset($filas[0])) {
+        cerrarSesionUsuario();
+        return;
+    }
+
+    $_SESSION['idRol'] = (int) $filas[0]['idRol'];
+}
+
 function exigirRol(array $roles)
 {
+    refrescarRolDesdeBD();
+
     if (!usuarioConectado()) {
         http_response_code(401);
         echo json_encode(['error' => 'Debe iniciar sesión.']);

@@ -134,14 +134,12 @@ class Usuario
 
     public function editar()
     {
-        return ejecutarBD("UPDATE usuarios SET username = :username, nombreUsuario = :nombreUsuario, apellido1 = :apellido1, apellido2 = :apellido2, email = :email, avatar = :avatar, idRol = :idRol WHERE idUsuario = :idUsuario", [
+        return ejecutarBD("UPDATE usuarios SET nombreUsuario = :nombreUsuario, apellido1 = :apellido1, apellido2 = :apellido2, email = :email, idRol = :idRol WHERE idUsuario = :idUsuario", [
             ':idUsuario' => $this->idUsuario,
-            ':username' => $this->username,
             ':nombreUsuario' => $this->nombreUsuario,
             ':apellido1' => $this->apellido1,
             ':apellido2' => $this->apellido2,
             ':email' => $this->email,
-            ':avatar' => $this->avatar,
             ':idRol' => $this->idRol
         ]);
     }
@@ -195,5 +193,23 @@ class Usuario
         return ejecutarBD("DELETE FROM usuarios WHERE idUsuario = :idUsuario", [
             ':idUsuario' => $this->idUsuario
         ]);
+    }
+
+    public function contarPosts()
+    {
+        $filas = consultarBD("SELECT COUNT(*) AS total FROM posts WHERE idUsuario = :idUsuario", [
+            ':idUsuario' => $this->idUsuario
+        ]);
+
+        return (int) $filas[0]['total'];
+    }
+
+    public function contarArchivos()
+    {
+        $filas = consultarBD("SELECT COUNT(*) AS total FROM archivos WHERE idUsuario = :idUsuario", [
+            ':idUsuario' => $this->idUsuario
+        ]);
+
+        return (int) $filas[0]['total'];
     }
 }

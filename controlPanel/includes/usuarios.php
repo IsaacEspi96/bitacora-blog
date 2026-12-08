@@ -1,637 +1,339 @@
-<!-- Cargas para exportar pdfs -->
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.20/jspdf.plugin.autotable.min.js"></script>
-
-<!-- Cargas de editor de texto -->
-<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
-<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
-      
-<!--begin::App Main-->
 <main class="app-main">
-  <!--begin::App Content Header-->
   <div class="app-content-header">
-    <!--begin::Container-->
     <div class="container-fluid">
-      <!--begin::Row-->
       <div class="row">
         <div class="col-sm-6">
           <h3 class="mb-0">Usuarios</h3>
         </div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-end">
-            <li class="breadcrumb-item"><a href="#">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="index.php">Inicio</a></li>
             <li class="breadcrumb-item active" aria-current="page">Usuarios</li>
           </ol>
         </div>
       </div>
-      <!--end::Row-->
     </div>
-    <!--end::Container-->
   </div>
-  <!--end::App Content Header-->
-  <!--begin::App Content-->
+
   <div class="app-content">
-    <!--begin::Container-->
     <div class="container-fluid">
-      <!--begin::Row-->
-      <div class="row">
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">Mantenimiento de usuarios </h3>
+          <h3 class="card-title">Mantenimiento de usuarios</h3>
           <div class="card-tools">
             <div class="input-group input-group-sm" style="width: 16rem">
               <span class="input-group-text">
                 <i class="bi bi-search" aria-hidden="true"></i>
               </span>
-              <input id="table-filter" type="search" class="form-control" placeholder="Filter rows…" aria-label="Filter rows">
+              <input id="filtroUsuarios" type="search" class="form-control" placeholder="Filtrar por usuario…" aria-label="Filtrar por usuario">
             </div>
           </div>
         </div>
         <div class="card-body">
           <div class="d-flex gap-2 mb-3">
-            <button id="export-csv" type="button" class="btn btn-sm btn-outline-secondary">
-              <i class="bi bi-filetype-csv me-1" aria-hidden="true"></i>
-              Export CSV
+            <button id="botNuevoUsuario" type="button" class="btn btn-primary">
+              <i class="bi bi-person-plus-fill me-1" aria-hidden="true"></i>
+              Nuevo usuario
             </button>
-            <button id="export-pdf" type="button" class="btn btn-sm btn-outline-secondary">
-              <i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>
-              Exportar a PDF
-            </button>
-
-            <button id="crearPost" type="button" class="btn btn-primary" onClick="crearPost()" data-bs-toggle="modal" data-bs-target="#editarModal">
-              <i class="bi bi-patch-plus-fill"></i>
-               Crear Usuario
-            </button>
-
           </div>
 
-
-
-          <div id="postTable" class="tabulator">
-
-          </div>
-
-
-
-      </div>
-      </div>
-      <!--end::Row-->
-      <!--begin::Row-->
-      <div class="row">
-
-      </div>
-      <!-- /.row (main row) -->
-    </div>
-    <!--end::Container-->
-  </div>
-  <!--end::App Content-->
-</main>
-<!--end::App Main-->
-
-<!-- Modal de creación de articulos ------------------------------------------------------------------------->
-<div class="modal fade" id="editarModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable">
-        <div class="modal-content" style="max-height:90vh;">
-            <div class="modal-header">
-                <h1 class="modal-title fs-5" id="exampleModalLabel">Editar un usuario</h1>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body" style="overflow-y:auto;">
-                <div class="row">
-
-                    <!-- Columna izquierda -->
-                    <div class="col-md-8">
-                        <div class="card card-primary card-outline mb-4">
-                            <div class="card-header">
-                                <div class="card-title">Contenido del usuario</div>
-                            </div>
-
-                            <!-- FORM -->
-                            <form id = "formEditarPost">
-
-                              <input type="hidden" id="inputEditarId" name="idPost" value=""/>
-                              <input type="hidden" id="orden" name="orden" value="guardarPost"/>
-                              <input type="hidden" id="inputEditarIdUsuario" name="idUsuario" value=""/>
-                              <input type="hidden" id="inputEditarImagen" name="imagenFondo" value=""/>
-                              <input type="hidden" id="inputEditarTexto" name="texto" value=""/>
-
-                                <div class="card-body">
-                                    <div class="row mb-3">
-                                        <label for="inputEditarTitulo" class="col-sm-2 col-form-label">Título</label>
-                                        <div class="col-sm-10">
-                                            <input type="text" class="form-control" id="inputEditarTitulo" name="titulo">
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3">
-                                        <label for="inputEditarSubtitulo" class="col-sm-2 col-form-label">Subtítulo</label>
-                                        <div class="col-sm-10">
-                                            <input type="text" class="form-control" id="inputEditarSubtitulo" name="subtitulo">
-                                        </div>
-                                    </div>
-
-                                    <div class="row mb-3">
-                                        <div id="editor"></div>
-                                    </div>
-
-                                    <div class="row mb-3">
-                                        <label class="form-label" for="inputEditarCategoria"> Categoría</label>
-                                        <select class="form-select" id="inputEditarCategoria" name="idCategoria">
-                                            <!-- Aquí se meterán las categorías -->
-                                        </select>
-                                    </div>
-                                    <div class="row mb-3">
-                                        <label for="inputEditarFecha" class="col-sm-12 col-form-label">Fecha de Creación</label>
-                                        <div class="col-sm-4">
-                                            <input type="date" class="form-control" id="inputEditarFecha" name="fechaCreacion">
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3">
-                                        <div class="col-sm-10">
-                                            <div class="form-check">
-                                                <input class="form-check-input"
-                                                       type="checkbox"
-                                                       id="inputEditarPublicado"
-                                                       name="publicado">
-                                                <label class="form-check-label" for="inputEditarPublicado">Publicado</label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-
-                    <!-- Columna derecha -->
-                    <div class="col-md-4">
-                        <div class="card card-primary card-outline mb-4">
-                            <div class="card-header">
-                                <div class="card-title">Herramientas</div>
-                            </div>
-                            <div class="card-body">
-                                <form class="row row-cols-lg-auto g-3 align-items-center">
-                                    <div class="col-12">
-                                        <div class="input-group">
-                                            <div class="input-group-text">@</div>
-                                            <input
-                                                type="text"
-                                                class="form-control"
-                                                id="inlineUser"
-                                                placeholder="Username">
-                                        </div>
-                                    </div>
-                                    <div class="col-12">
-                                        <select class="form-select" id="inlineSelect">
-                                            <option selected>Choose…</option>
-                                            <option>One</option>
-                                            <option>Two</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-12">
-                                        <div class="form-check">
-                                            <input class="form-check-input"
-                                                   type="checkbox"
-                                                   id="inlineCheck">
-
-                                            <label class="form-check-label"
-                                                   for="inlineCheck">
-                                                Remember me
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="col-12">
-                                        <button type="submit" class="btn btn-primary">
-                                            Submit
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="modal-footer">
-                <button type="button"
-                        class="btn btn-secondary"
-                        data-bs-dismiss="modal">
-                    Salir sin guardar
-                </button>
-
-                <button id="botModalEditar"
-                        type="button"
-                        class="btn btn-primary">
-                    Guardar cambios
-                </button>
-            </div>
-
+          <div id="tablaUsuarios"></div>
         </div>
+      </div>
     </div>
+  </div>
+</main>
+
+<div class="modal fade" id="modalUsuario" tabindex="-1" aria-labelledby="tituloModalUsuario" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form id="formUsuario" novalidate>
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="tituloModalUsuario">Nuevo usuario</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="inputUsuarioId" value="">
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="inputUsuarioUsername" class="form-label">Usuario</label>
+              <input type="text" class="form-control" id="inputUsuarioUsername" maxlength="30" autocomplete="off" required>
+              <div class="form-text" id="ayudaUsername">Entre 3 y 30 caracteres: letras, números, punto, guion o guion bajo. No se podrá cambiar después.</div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="inputUsuarioRol" class="form-label">Rol</label>
+              <select class="form-select" id="inputUsuarioRol">
+                <option value="1">Administrador</option>
+                <option value="2">Editor</option>
+                <option value="3">Lector</option>
+              </select>
+              <div class="form-text d-none" id="ayudaRol">No puedes cambiar tu propio rol.</div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label for="inputUsuarioNombre" class="form-label">Nombre</label>
+              <input type="text" class="form-control" id="inputUsuarioNombre" maxlength="50" required>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="inputUsuarioApellido1" class="form-label">Primer apellido</label>
+              <input type="text" class="form-control" id="inputUsuarioApellido1" maxlength="50">
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="inputUsuarioApellido2" class="form-label">Segundo apellido</label>
+              <input type="text" class="form-control" id="inputUsuarioApellido2" maxlength="50">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="inputUsuarioEmail" class="form-label">Correo electrónico</label>
+            <input type="email" class="form-control" id="inputUsuarioEmail" maxlength="100" autocomplete="off" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="inputUsuarioPassword" class="form-label" id="etiquetaPassword">Contraseña</label>
+            <input type="password" class="form-control" id="inputUsuarioPassword" autocomplete="new-password">
+            <div class="form-text" id="ayudaPassword">Al menos 8 caracteres, con mayúsculas, minúsculas, un número y un carácter especial, sin espacios.</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
 </div>
 
-<!-- Modal de eliminar usuarios-->
-<div class="modal fade" id="borrarModal" tabindex="-1" aria-labelledby="eliminarModalLabel" aria-hidden="true">
+<div class="modal fade" id="modalBorrarUsuario" tabindex="-1" aria-labelledby="tituloModalBorrarUsuario" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h1 class="modal-title fs-5" id="eliminarModalLabel">Eliminar un usuario</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h1 class="modal-title fs-5" id="tituloModalBorrarUsuario">Eliminar un usuario</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
       <div class="modal-body">
-
         <div class="callout callout-danger">
           <p class="mb-0 fw-semibold">¿Está seguro de que desea eliminar este usuario?</p>
           <small class="text-secondary">Esto no se puede deshacer.</small>
         </div>
-        
         <div>
-          <p class="mb-0 fw-semibold">Título</p>
-          <small class="text-secondary" id="modalEliminarTitulo">
-
-          </small>
+          <p class="mb-0 fw-semibold">Usuario</p>
+          <small class="text-secondary" id="borrarUsuarioNombre"></small>
         </div>
-        <div>
-          <p class="mb-0 fw-semibold">Autor</p>
-          <small class="text-secondary" id="modalEliminarAutor">
-
-          </small>
-        </div>
-        <div>
-          <p class="mb-0 fw-semibold">Fecha de Creación</p>
-          <small class="text-secondary" id="modalEliminarFecha">
-          </small>
-        </div>
-
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-        <button type="button" class="btn btn-danger" id="botConfirmarEliminarPost">Confirmar eliminacion</button>
+        <button type="button" class="btn btn-danger" id="botConfirmarBorrarUsuario">Confirmar eliminación</button>
       </div>
     </div>
   </div>
 </div>
 
 <script>
+  $(function() {
+    const urlControlador = 'controladores/controladorUserAdmin.php';
+    const miId = <?= (int) idUsuarioActual() ?>;
+    let tabla = null;
 
-creaTabla();
+    const modalUsuario = () => bootstrap.Modal.getOrCreateInstance(document.getElementById('modalUsuario'));
+    const modalBorrar = () => bootstrap.Modal.getOrCreateInstance(document.getElementById('modalBorrarUsuario'));
 
-function creaTabla(){
-    $.ajax({
+    function formatearFecha(valor) {
+      if (!valor) {
+        return '—';
+      }
+
+      const fecha = new Date(String(valor).substring(0, 10) + 'T00:00:00');
+
+      return isNaN(fecha) ? '—' : fecha.toLocaleDateString('es-ES');
+    }
+
+    function prepararDatos(lista) {
+      return lista.map(function(usuario) {
+        return Object.assign({}, usuario, {
+          apellidos: [usuario.apellido1, usuario.apellido2].filter(Boolean).join(' '),
+          ultimoAccesoTexto: formatearFecha(usuario.ultimoAcceso)
+        });
+      });
+    }
+
+    function cargarTabla() {
+      $.ajax({
         method: "POST",
-        url: "controladores/controladorUserAdmin.php",
+        url: urlControlador,
         data: {
-            'orden': 'listarUsuarios'
+          'orden': 'listarUsuarios'
         }
-    }).done(function(respuesta){
+      }).done(function(respuesta) {
+        const datos = prepararDatos(respuesta);
 
-        // Usamos Tabulator, cargado en el index
-        var table = new Tabulator("#postTable", {
-            data:respuesta, //assign data to table
-            pagination: true,
-            paginationSize: 10,
-            paginationSizeSelector: [10, 25, 50, 100],
-            movableColumns: true,
-            //autoColumns:true, //create columns from data field names
-            columns:[
-              {field:"idUsuario", visible:false},
-              {field:"username", title:"Nombre de usuario"},
-              {field:"nombreUsuario", title:"Nombre"},
-              {field:"apellido1", visible:false},
-              {field:"apellido2", visible:false},
-              {field:"email", title:"Correo electrónico"},
-              {field:"fechaRegistro", title:"Fecha de registro"},
-              {field:"ultimoAcceso", title:"Último acceso"},
-              {field:"idRol", visible:false},
-              {field:"nombreRol", title:"Rol"},
-              {field:"contraseña", visible:false},
-              {field:"cookie", visible:false},
-            ],
-            layout:"fitColumns",      //fit columns to width of table
-            //pagination:"local",       //paginate the data            
-        });
-        
-        // Añadimos una columna para los botones de editar y eliminar
-        table.on("tableBuilt", function () {
-          table.addColumn({
-              title: "Acciones",
-              field: "acciones",
-              download: false,
-              formatter: function (cell) {
-                  const datos = cell.getRow().getData();
-                  return `
-                      <button class="btn btn-primary btn-sm" id="`+datos.idPost+`" onClick="editaPost()" data-bs-toggle="modal" data-bs-target="#editarModal">Editar</button>
-                      <button class="btn btn-danger btn-sm" id="`+datos.idPost+`" onClick="borraPost()" data-bs-toggle="modal" data-bs-target="#borrarModal">Borrar</button>
-                  `;
-              }
-          }, false); // Fin addColumn
-        }); // Fin table.on
-
-        // Funcionalidad de botones de descarga y exportacion
-        $('#export-csv').click(function(){
-            table.download("csv", "articulos.csv")
-        });
-
-        $('#export-pdf').click(function(){
-            table.download("pdf", "articulos.pdf", {
-              orientation: "portrait",
-              title: "Artículos de Bitácora",
-              jsPDF: {
-                  unit: "cm",
-              },
-              autoTable: {
-                  margin: {
-                      top: 2,
-                      right: 2,
-                      bottom: 2,
-                      left: 2
-                  },
-                  // Estilo por defecto de todas las celdas
-                  styles: {
-                      fontSize: 10,
-                      textColor: [0, 0, 0],          // texto negro
-                      fillColor: [255, 255, 255],    // fondo blanco
-                      lineColor: [180, 180, 180],    // líneas grises
-                      lineWidth: 0.02
-                  },
-                  // Encabezado
-                  headStyles: {
-                      fillColor: [0, 70, 160],       // azul
-                      textColor: [255, 255, 255],    // blanco
-                      lineColor: [0, 70, 160],       // mismo azul (sin líneas grises)
-                      lineWidth: 0.02,
-                      fontStyle: "bold"
-                  },
-                  // Filas de datos
-                  bodyStyles: {
-                      fillColor: [255, 255, 255],
-                      textColor: [0, 0, 0]
-                  }
-              },
-              documentProcessing: function(doc) {
-                  // Número de página centrado en el margen inferior
-                  const pageCount = doc.internal.getNumberOfPages();
-                  for (let i = 1; i <= pageCount; i++) {
-                      doc.setPage(i);
-                      doc.setFontSize(10);
-                      doc.setTextColor(100);
-                      const pageWidth = doc.internal.pageSize.getWidth();
-                      const pageHeight = doc.internal.pageSize.getHeight();
-                      doc.text(
-                          "Página " + i + " de " + pageCount,
-                          pageWidth / 2,
-                          pageHeight - 0.8,
-                          { align: "center" }
-                      );
-                  }
-              }
-          });
-        }); // Fin del botón de exportacion a pdf
-
-        
-        document.getElementById('table-filter').addEventListener('input', (event) => {
-          const value = event.target.value;
-          if (value) {
-            table.setFilter([
-              [
-                { field: 'username', type: 'like', value: value },
-                { field: 'nombreUsuario', type: 'like', value: value },
-              ],
-            ]);
-          } else {
-            table.clearFilter();
-          }
-        });
-
-    }); // Fin ajax
-} // Fin crea Tabla()
-
-function crearPost(){
-  event.preventDefault();
-  let categoriaArticulo
-
-  quill.clipboard.dangerouslyPasteHTML('');
-  $('#inputEditarId').val('');
-  $('#inputEditarTitulo').val('');
-  $('#inputEditarSubtitulo').val('');
-  $('#inputEditarTexto').val('');
-  $('#inputEditarFecha').val('');
-  $('#inputEditarImagen').val('');
-  $('#inputEditarPublicado').prop('checked', true);
-  $('#botModalEditar').click(confirmarEditarPost);
-
-  // Rellenamos los input de categorias con todas
-    $.ajax({
-        method: "POST",
-        url: "controladores/controladorPostAdmin.php",
-        data:{
-            "orden": "listarCategorias",
-        },
-    }).done(function(respuesta){
-        if(respuesta.error){
-          console.log(respuesta.error);
-        }else{
-          //console.log(respuesta);
-          respuesta=JSON.parse(respuesta);
-
-          $('#inputEditarCategoria').text('');
-          let option = '<option selected>Seleccione una categoría</option>'
-          $('#inputEditarCategoria').append(option)
-          for(let categoria of respuesta){
-              option = '<option value="'+categoria.idCategoria+'">'+categoria.nombreCategoria+'</option>';
-
-              $('#inputEditarCategoria').append(option)
-            } // Fin for
-
-        } // Fin else
-    }); // Fin ajax
-
-} // Fin crearPost()
-
-function editaPost(){
-  event.preventDefault();
-  const id = event.target.id;
-  let categoriaArticulo;
-
-  // Recogemos los datos del post para rellenarlos en el formulario como placeholders
-  $.ajax({
-      method: "POST",
-      url: "controladores/controladorPostAdmin.php",
-      data:{
-          "orden": "buscarPost",
-          "idPost": id
-      },
-    }).done(function(respuesta){
-      if(respuesta.error){
-        console.log(respuesta.error);
-      }else{
-        //console.log(respuesta);
-        respuesta=JSON.parse(respuesta);
-
-        $('#inputEditarId').val(respuesta.idPost);
-        $('#inputEditarIdUsuario').val(respuesta.idUsuario);
-        $('#inputEditarTitulo').val(respuesta.titulo);
-        $('#inputEditarSubtitulo').val(respuesta.subtitulo);
-        quill.clipboard.dangerouslyPasteHTML(respuesta.texto);
-        //$('#inputEditarTexto').val(respuesta.texto);
-        $('#inputEditarFecha').val(respuesta.fechaCreacion);
-        $('#inputEditarImagen').val(respuesta.imagenFondo);
-        categoriaArticulo = respuesta.idCategoria; // Para usarlo en el siguiente ajax de las categorias
-
-        if(respuesta.publicado == 1){
-          $('#inputEditarPublicado').prop('checked', true);
-        }else{
-          $('#inputEditarPublicado').prop('checked', false);
+        if (tabla !== null) {
+          tabla.setData(datos);
+          return;
         }
 
-      } // Fin else
-    }); // Fin ajax
+        tabla = new Tabulator('#tablaUsuarios', {
+          data: datos,
+          index: 'idUsuario',
+          layout: 'fitColumns',
+          pagination: true,
+          paginationSize: 10,
+          paginationSizeSelector: [10, 25, 50],
+          placeholder: 'No hay usuarios.',
+          columns: [{
+              field: 'idUsuario',
+              title: 'Nº',
+              hozAlign: 'center',
+              width: 70
+            },
+            {
+              field: 'username',
+              title: 'Usuario'
+            },
+            {
+              field: 'nombreUsuario',
+              title: 'Nombre'
+            },
+            {
+              field: 'apellidos',
+              title: 'Apellidos'
+            },
+            {
+              field: 'email',
+              title: 'Correo electrónico'
+            },
+            {
+              field: 'nombreRol',
+              title: 'Rol',
+              width: 140
+            },
+            {
+              field: 'ultimoAccesoTexto',
+              title: 'Último acceso',
+              width: 140
+            },
+            {
+              field: 'acciones',
+              title: 'Acciones',
+              hozAlign: 'center',
+              headerSort: false,
+              width: 190,
+              formatter: function(celda) {
+                const id = parseInt(celda.getRow().getData().idUsuario, 10);
+                const desactivado = id === miId ? ' disabled' : '';
 
-
-  // Rellenamos los input de categorias con todas, y como placeholder la que tenga el post inicialmente
-    $.ajax({
-        method: "POST",
-        url: "controladores/controladorPostAdmin.php",
-        data:{
-            "orden": "listarCategorias",
-        },
-    }).done(function(respuesta){
-        if(respuesta.error){
-          console.log(respuesta.error);
-        }else{
-          //console.log(respuesta);
-          respuesta=JSON.parse(respuesta);
-
-          $('#inputEditarCategoria').text('');
-          for(let categoria of respuesta){
-
-            if(categoriaArticulo == categoria['idCategoria']){
-              let option = '<option selected value="'+categoria['idCategoria']+'">'+categoria['nombreCategoria']+'</option>';
-              $('#inputEditarCategoria').append(option);
-            }else{
-              let option = '<option value="'+categoria['idCategoria']+'">'+categoria['nombreCategoria']+'</option>';
-              $('#inputEditarCategoria').append(option);
+                return '<button type="button" class="btn btn-primary btn-sm btn-editar" data-id="' + id + '">Editar</button> <button type="button" class="btn btn-danger btn-sm btn-borrar" data-id="' + id + '"' + desactivado + '>Borrar</button>';
+              }
             }
-          } // Fin for
-          
-          // Le damos un listener al boton de confirmar
-          $('#botModalEditar').click(confirmarEditarPost);
+          ]
+        });
+      });
+    }
 
-        } // Fin else
-    }); // Fin ajax
+    $('#botNuevoUsuario').on('click', function() {
+      $('#tituloModalUsuario').text('Nuevo usuario');
+      $('#inputUsuarioId').val('');
+      $('#inputUsuarioUsername').val('').prop('readonly', false);
+      $('#ayudaUsername').removeClass('d-none');
+      $('#inputUsuarioNombre').val('');
+      $('#inputUsuarioApellido1').val('');
+      $('#inputUsuarioApellido2').val('');
+      $('#inputUsuarioEmail').val('');
+      $('#inputUsuarioRol').val('3').prop('disabled', false);
+      $('#ayudaRol').addClass('d-none');
+      $('#etiquetaPassword').text('Contraseña');
+      $('#inputUsuarioPassword').val('');
+      modalUsuario().show();
+    });
 
-} // Fin editaPost()
+    $('#tablaUsuarios').on('click', '.btn-editar', function() {
+      const datos = tabla.getRow($(this).data('id')).getData();
+      const esPropio = parseInt(datos.idUsuario, 10) === miId;
 
-function confirmarEditarPost(){
+      $('#tituloModalUsuario').text('Editar usuario');
+      $('#inputUsuarioId').val(datos.idUsuario);
+      $('#inputUsuarioUsername').val(datos.username).prop('readonly', true);
+      $('#ayudaUsername').addClass('d-none');
+      $('#inputUsuarioNombre').val(datos.nombreUsuario);
+      $('#inputUsuarioApellido1').val(datos.apellido1);
+      $('#inputUsuarioApellido2').val(datos.apellido2);
+      $('#inputUsuarioEmail').val(datos.email);
+      $('#inputUsuarioRol').val(String(datos.idRol)).prop('disabled', esPropio);
+      $('#ayudaRol').toggleClass('d-none', !esPropio);
+      $('#etiquetaPassword').text('Nueva contraseña (opcional)');
+      $('#inputUsuarioPassword').val('');
+      modalUsuario().show();
+    });
 
-  // Recogemos el contenido del editor quill y lo colocamos como value del campo formulario input
-  $('#inputEditarTexto').val(quill.getSemanticHTML());
-  
-  let datos = $('#formEditarPost').serialize();
+    document.getElementById('modalUsuario').addEventListener('shown.bs.modal', function() {
+      $($('#inputUsuarioId').val() === '' ? '#inputUsuarioUsername' : '#inputUsuarioNombre').trigger('focus');
+    });
 
-    $.ajax({
-      method: "POST",
-      url: "controladores/controladorPostAdmin.php",
-      data: datos
-    }).done(function(respuesta){
-      if(respuesta.error){
-        console.log(respuesta.error);
-      }else{
-        console.log(respuesta);
-        respuesta=JSON.parse(respuesta);
+    $('#formUsuario').on('submit', function(evento) {
+      evento.preventDefault();
 
-        $('#editarModal').modal('hide');
-        
-        // Personalizamos el toast de información
-        if(respuesta.exito){
-          $('#toastTitulo').text('Correcto')
-          $('#toastMensaje').text(respuesta.exito)
-          $('#toastIcono').text('')
-          $('#toastIcono').append('<i class="bi bi-hand-thumbs-up"></i> &nbsp;')
-          $('#toastHeader').removeClass('bg-danger')
-          $('#toastHeader').addClass('bg-success')
-        }else{
-          $('#toastTitulo').text('Error')
-          $('#toastMensaje').text(respuesta.error)
-          $('#toastIcono').text('')
-          $('#toastIcono').append('<i class="bi bi-exclamation-triangle"></i>&nbsp; ')
-          $('#toastHeader').removeClass('bg-success')
-          $('#toastHeader').addClass('bg-danger')
-        }
-        muestraToast();
-        $('#postTable').text('');
-        creaTabla();
-
-      } // Fin else
-    }); // Fin ajax
-
-} // Fin confirmarEditarPost()
-
-function borraPost(){
-  event.preventDefault();
-  const id = event.target.id;
-
-  $.ajax({
+      $.ajax({
         method: "POST",
-        url: "controladores/controladorPostAdmin.php",
-        data:{
-            "orden": "buscarPost",
-            "idPost": id
-        },
-    }).done(function(respuesta){
-        if(respuesta.error){
-          console.log(respuesta.error);
-        }else{
-        //console.log(respuesta);
-        respuesta=JSON.parse(respuesta);
-
-        $('#modalEliminarTitulo').text(respuesta.titulo);
-        $('#modalEliminarAutor').text(respuesta.nombreUsuario);
-        $('#modalEliminarFecha').text(respuesta.fechaCreacion);
-
-        // Le damos un onClick al boton de confirmar del modal
-        $('#botConfirmarEliminarPost').attr('onclick', `confirmarEliminarPost(${respuesta.idPost})`);
-            
-        } // Fin else
-    }); // Fin ajax
-} // Fin borraPost()
-
-function confirmarEliminarPost(idPost){
-
-  $.ajax({
-      method: "POST",
-      url: "controladores/controladorPostAdmin.php",
-      data:{
-          "orden": "borrar",
-          "idPost": idPost
-      },
-  }).done(function(respuesta){
-      if(respuesta.error){
-          console.log(respuesta.error);
-      }else{
-        respuesta=JSON.parse(respuesta)
-        $('#borrarModal').modal('hide');
-        
-        // Personalizamos el toast de información
-        if(respuesta.exito){
-          $('#toastTitulo').text('Correcto')
-          $('#toastMensaje').text(respuesta.exito)
-          $('#toastIcono').text('')
-          $('#toastIcono').append('<i class="bi bi-hand-thumbs-up"></i> &nbsp;')
-          $('#toastHeader').removeClass('bg-danger')
-          $('#toastHeader').addClass('bg-success')
-        }else{
-          $('#toastTitulo').text('Error')
-          $('#toastMensaje').text(respuesta.error)
-          $('#toastIcono').text('')
-          $('#toastIcono').append('<i class="bi bi-exclamation-triangle"></i>&nbsp; ')
-          $('#toastHeader').removeClass('bg-success')
-          $('#toastHeader').addClass('bg-danger')
+        url: urlControlador,
+        data: {
+          'orden': 'guardarUsuario',
+          'idUsuario': $('#inputUsuarioId').val(),
+          'username': $('#inputUsuarioUsername').val(),
+          'nombreUsuario': $('#inputUsuarioNombre').val(),
+          'apellido1': $('#inputUsuarioApellido1').val(),
+          'apellido2': $('#inputUsuarioApellido2').val(),
+          'email': $('#inputUsuarioEmail').val(),
+          'idRol': $('#inputUsuarioRol').val(),
+          'password': $('#inputUsuarioPassword').val()
         }
-        muestraToast();
-        $('#postTable').text('');
-        creaTabla();
-      } // Fin else
-  }); // Fin ajax
-    
-} // Fin confirmarEliminarPost()
+      }).done(function(respuesta) {
+        modalUsuario().hide();
+        mostrarAviso('exito', respuesta.exito);
+        cargarTabla();
+      });
+    });
 
+    $('#tablaUsuarios').on('click', '.btn-borrar', function() {
+      const datos = tabla.getRow($(this).data('id')).getData();
+
+      $('#borrarUsuarioNombre').text(datos.username);
+      $('#botConfirmarBorrarUsuario').data('id', datos.idUsuario);
+      modalBorrar().show();
+    });
+
+    $('#botConfirmarBorrarUsuario').on('click', function() {
+      $.ajax({
+        method: "POST",
+        url: urlControlador,
+        data: {
+          'orden': 'borrar',
+          'idUsuario': $(this).data('id')
+        }
+      }).done(function(respuesta) {
+        mostrarAviso('exito', respuesta.exito);
+        cargarTabla();
+      }).always(function() {
+        modalBorrar().hide();
+      });
+    });
+
+    $('#filtroUsuarios').on('input', function() {
+      if (tabla === null) {
+        return;
+      }
+
+      const valor = $(this).val();
+
+      if (valor) {
+        tabla.setFilter('username', 'like', valor);
+      } else {
+        tabla.clearFilter();
+      }
+    });
+
+    cargarTabla();
+  });
 </script>

@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/../includes/sesion.php';
 
+refrescarRolDesdeBD();
+
 if (!usuarioConectado() || rolActual() === 3) {
   header('Location: ' . $_ENV['urlBase'] . '/index.php');
   exit;
@@ -100,8 +102,6 @@ if (!usuarioConectado() || rolActual() === 3) {
   <div class="app-wrapper">
 
     <?php
-
-    // Incluimos todos los archivos, diferenciando cual mostrar en el content gracias al método GET (seccion está definido en el href de cada a)
 
     include 'includes/header.php';
     include 'includes/sidebar.php';
