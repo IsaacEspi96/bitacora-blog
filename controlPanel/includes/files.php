@@ -278,26 +278,8 @@
   </div>
 </div>
 
-<!-- TOAST con mensajes -->
-<div class="toast-container position-fixed bottom-0 end-0 p-3">
-  <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
-    <div id="toastHeader" class="toast-header text-white">
-      <span id="toastIcono"></span>
-      <strong id="toastTitulo" class="me-auto">Información</strong>
-      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-    </div>
-    <div id="toastMensaje" class="toast-body">
-      Hello, world! This is a toast message.
-    </div>
-  </div>
-</div>
-
 <script>
   generaGaleria();
-
-  function escaparHtml(texto) {
-    return $('<div>').text(texto).html();
-  }
 
   function generaGaleria() {
     $('#grid-view').html('');
@@ -413,21 +395,5 @@
       listView.classList.remove('d-none');
       gridView.classList.add('d-none');
     });
-  });
-
-  // Funcionalidad de los toast
-  function muestraToast() {
-    const toastLiveExample = document.getElementById('liveToast');
-    const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample);
-    toastBootstrap.show();
-  } // Fin muestraTostada()
-
-  $(document).ajaxError(function(evento, xhr) {
-    const mensaje = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : 'No se pudo completar la operación.';
-    $('#toastTitulo').text('Error');
-    $('#toastMensaje').text(mensaje);
-    $('#toastIcono').html('<i class="bi bi-exclamation-triangle"></i>&nbsp; ');
-    $('#toastHeader').removeClass('bg-success').addClass('bg-danger');
-    muestraToast();
   });
 </script>

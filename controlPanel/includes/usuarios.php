@@ -270,20 +270,6 @@
   </div>
 </div>
 
-<!-- TOAST con mensajes -->
-<div class="toast-container position-fixed bottom-0 end-0 p-3">
-  <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
-    <div id="toastHeader" class="toast-header text-white">
-      <span id="toastIcono"></span>
-      <strong id="toastTitulo"class="me-auto">Información</strong>
-      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-    </div>
-    <div id="toastMensaje" class="toast-body">
-      Hello, world! This is a toast message.
-    </div>
-  </div>
-</div>
-
 <script>
 
 creaTabla();
@@ -647,11 +633,5 @@ function confirmarEliminarPost(idPost){
   }); // Fin ajax
     
 } // Fin confirmarEliminarPost()
-
-function muestraToast() {
-    const toastLiveExample = document.getElementById('liveToast');
-    const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample);
-    toastBootstrap.show();
-} // Fin muestraTostada()
 
 </script>

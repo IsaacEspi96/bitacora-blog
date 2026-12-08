@@ -73,6 +73,11 @@ function rolActual()
     return usuarioConectado() ? (int) $_SESSION['idRol'] : null;
 }
 
+function nombreRol($idRol)
+{
+    return [1 => 'Administrador', 2 => 'Editor', 3 => 'Lector'][(int) $idRol] ?? '';
+}
+
 function exigirRol(array $roles)
 {
     if (!usuarioConectado()) {

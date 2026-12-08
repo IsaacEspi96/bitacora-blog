@@ -100,7 +100,7 @@
         <div class="row">
 
           <!-- Columna izquierda -->
-          <div class="col-md-8">
+          <div class="col-12">
             <div class="card card-primary card-outline mb-4">
               <div class="card-header">
                 <div class="card-title">Contenido del artículo</div>
@@ -158,53 +158,6 @@
                   </div>
                 </div>
               </form>
-            </div>
-          </div>
-
-          <!-- Columna derecha -->
-          <div class="col-md-4">
-            <div class="card card-primary card-outline mb-4">
-              <div class="card-header">
-                <div class="card-title">Herramientas</div>
-              </div>
-              <div class="card-body">
-                <form class="row row-cols-lg-auto g-3 align-items-center">
-                  <div class="col-12">
-                    <div class="input-group">
-                      <div class="input-group-text">@</div>
-                      <input
-                        type="text"
-                        class="form-control"
-                        id="inlineUser"
-                        placeholder="Username">
-                    </div>
-                  </div>
-                  <div class="col-12">
-                    <select class="form-select" id="inlineSelect">
-                      <option selected>Choose…</option>
-                      <option>One</option>
-                      <option>Two</option>
-                    </select>
-                  </div>
-                  <div class="col-12">
-                    <div class="form-check">
-                      <input class="form-check-input"
-                        type="checkbox"
-                        id="inlineCheck">
-
-                      <label class="form-check-label"
-                        for="inlineCheck">
-                        Remember me
-                      </label>
-                    </div>
-                  </div>
-                  <div class="col-12">
-                    <button type="submit" class="btn btn-primary">
-                      Submit
-                    </button>
-                  </div>
-                </form>
-              </div>
             </div>
           </div>
         </div>
@@ -270,30 +223,7 @@
   </div>
 </div>
 
-<!-- TOAST con mensajes -->
-<div class="toast-container position-fixed bottom-0 end-0 p-3">
-  <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
-    <div id="toastHeader" class="toast-header text-white">
-      <span id="toastIcono"></span>
-      <strong id="toastTitulo" class="me-auto">Información</strong>
-      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-    </div>
-    <div id="toastMensaje" class="toast-body">
-      Hello, world! This is a toast message.
-    </div>
-  </div>
-</div>
-
 <script>
-  $(document).ajaxError(function(evento, xhr) {
-    const mensaje = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : 'No se pudo completar la operación.';
-    $('#toastTitulo').text('Error');
-    $('#toastMensaje').text(mensaje);
-    $('#toastIcono').html('<i class="bi bi-exclamation-triangle"></i>&nbsp; ');
-    $('#toastHeader').removeClass('bg-success').addClass('bg-danger');
-    muestraToast();
-  });
-
   creaTabla();
 
   function creaTabla() {
@@ -684,12 +614,6 @@
 
   } // Fin confirmarEliminarPost()
 
-  function muestraToast() {
-    const toastLiveExample = document.getElementById('liveToast');
-    const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample);
-    toastBootstrap.show();
-  } // Fin muestraTostada()
-
   // Cosas para el editor de texto
   //Editor Quill ---------------------------------------------------------------------
   const toolbarOptions = [
@@ -784,8 +708,4 @@
     theme: 'snow',
   });
 
-
-  const html = '<p>Tu</p><p>madre</p>';
-  quill.clipboard.dangerouslyPasteHTML(html);
-  const resultadoHtml = quill.getSemanticHTML();
 </script>
