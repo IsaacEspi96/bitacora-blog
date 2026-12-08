@@ -1,711 +1,542 @@
-<!-- Cargas para exportar pdfs -->
 <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
 <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.20/jspdf.plugin.autotable.min.js"></script>
 
-<!-- Cargas de editor de texto -->
 <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
 
-<!--begin::App Main-->
+<style>
+  .ql-toolbar .ql-formats:not(:last-child) {
+    border-right: 1px solid var(--bs-border-color);
+    padding-right: 10px;
+    margin-right: 10px;
+  }
+
+  [data-bs-theme="dark"] .ql-toolbar.ql-snow,
+  [data-bs-theme="dark"] .ql-container.ql-snow {
+    border-color: var(--bs-border-color);
+  }
+
+  [data-bs-theme="dark"] .ql-snow .ql-stroke {
+    stroke: var(--bs-body-color);
+  }
+
+  [data-bs-theme="dark"] .ql-snow .ql-fill {
+    fill: var(--bs-body-color);
+  }
+
+  [data-bs-theme="dark"] .ql-snow .ql-picker {
+    color: var(--bs-body-color);
+  }
+
+  [data-bs-theme="dark"] .ql-snow .ql-picker-options {
+    background-color: var(--bs-body-bg);
+  }
+
+  [data-bs-theme="dark"] .ql-editor.ql-blank::before {
+    color: var(--bs-secondary-color);
+  }
+</style>
+
 <main class="app-main">
-  <!--begin::App Content Header-->
   <div class="app-content-header">
-    <!--begin::Container-->
     <div class="container-fluid">
-      <!--begin::Row-->
       <div class="row">
         <div class="col-sm-6">
-          <h3 class="mb-0">Articulos</h3>
+          <h3 class="mb-0">Artículos</h3>
         </div>
         <div class="col-sm-6">
           <ol class="breadcrumb float-sm-end">
-            <li class="breadcrumb-item"><a href="#">Inicio</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Articulos</li>
+            <li class="breadcrumb-item"><a href="index.php">Inicio</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Artículos</li>
           </ol>
         </div>
       </div>
-      <!--end::Row-->
     </div>
-    <!--end::Container-->
   </div>
-  <!--end::App Content Header-->
-  <!--begin::App Content-->
+
   <div class="app-content">
-    <!--begin::Container-->
     <div class="container-fluid">
-      <!--begin::Row-->
-      <div class="row">
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Mantenimiento de artículos </h3>
-            <div class="card-tools">
-              <div class="input-group input-group-sm" style="width: 16rem">
-                <span class="input-group-text">
-                  <i class="bi bi-search" aria-hidden="true"></i>
-                </span>
-                <input id="table-filter" type="search" class="form-control" placeholder="Filter rows…" aria-label="Filter rows">
-              </div>
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Mantenimiento de artículos</h3>
+          <div class="card-tools">
+            <div class="input-group input-group-sm" style="width: 16rem">
+              <span class="input-group-text">
+                <i class="bi bi-search" aria-hidden="true"></i>
+              </span>
+              <input id="filtroPosts" type="search" class="form-control" placeholder="Filtrar por título o subtítulo…" aria-label="Filtrar artículos">
             </div>
           </div>
-          <div class="card-body">
-            <div class="d-flex gap-2 mb-3">
-              <button id="export-csv" type="button" class="btn btn-sm btn-outline-secondary">
-                <i class="bi bi-filetype-csv me-1" aria-hidden="true"></i>
-                Export CSV
-              </button>
-              <button id="export-pdf" type="button" class="btn btn-sm btn-outline-secondary">
-                <i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>
-                Exportar a PDF
-              </button>
-
-              <button id="crearPost" type="button" class="btn btn-primary" onClick="crearPost()" data-bs-toggle="modal" data-bs-target="#editarModal">
-                <i class="bi bi-patch-plus-fill"></i>
-                Crear Post
-              </button>
-
-            </div>
-
-
-
-            <div id="postTable" class="tabulator">
-
-            </div>
-
-
-
+        </div>
+        <div class="card-body">
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <button id="botCrearPost" type="button" class="btn btn-primary">
+              <i class="bi bi-patch-plus-fill me-1" aria-hidden="true"></i>
+              Crear artículo
+            </button>
+            <button id="botExportarCsv" type="button" class="btn btn-outline-secondary">
+              <i class="bi bi-filetype-csv me-1" aria-hidden="true"></i>
+              Exportar CSV
+            </button>
+            <button id="botExportarPdf" type="button" class="btn btn-outline-secondary">
+              <i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>
+              Exportar a PDF
+            </button>
           </div>
-        </div>
-        <!--end::Row-->
-        <!--begin::Row-->
-        <div class="row">
 
+          <div id="postTable"></div>
         </div>
-        <!-- /.row (main row) -->
       </div>
-      <!--end::Container-->
     </div>
-    <!--end::App Content-->
+  </div>
 </main>
-<!--end::App Main-->
 
-<!-- Modal de creación de articulos ------------------------------------------------------------------------->
-<div class="modal fade" id="editarModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="editarModal" tabindex="-1" aria-labelledby="tituloModalPost" aria-hidden="true">
   <div class="modal-dialog modal-xl modal-dialog-scrollable">
-    <div class="modal-content" style="max-height:90vh;">
-      <div class="modal-header">
-        <h1 class="modal-title fs-5" id="exampleModalLabel">Editar un artículo</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body" style="overflow-y:auto;">
-        <div class="row">
+    <div class="modal-content">
+      <form id="formPost" novalidate>
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="tituloModalPost">Nuevo artículo</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="inputEditarId" value="">
+          <input type="hidden" id="inputEditarImagen" value="">
 
-          <!-- Columna izquierda -->
-          <div class="col-12">
-            <div class="card card-primary card-outline mb-4">
-              <div class="card-header">
-                <div class="card-title">Contenido del artículo</div>
-              </div>
+          <div class="mb-3">
+            <label for="inputEditarTitulo" class="form-label">Título</label>
+            <input type="text" class="form-control" id="inputEditarTitulo" maxlength="200" autocomplete="off" required>
+          </div>
 
-              <!-- FORM -->
-              <form id="formEditarPost">
+          <div class="mb-3">
+            <label for="inputEditarSubtitulo" class="form-label">Subtítulo</label>
+            <input type="text" class="form-control" id="inputEditarSubtitulo" maxlength="200" autocomplete="off">
+          </div>
 
-                <input type="hidden" id="inputEditarId" name="idPost" value="" />
-                <input type="hidden" id="orden" name="orden" value="guardarPost" />
-                <input type="hidden" id="inputEditarIdUsuario" name="idUsuario" value="" />
-                <input type="hidden" id="inputEditarImagen" name="imagenFondo" value="" />
-                <input type="hidden" id="inputEditarTexto" name="texto" value="" />
+          <div class="mb-3">
+            <label class="form-label">Texto</label>
+            <div id="editor"></div>
+          </div>
 
-                <div class="card-body">
-                  <div class="row mb-3">
-                    <label for="inputEditarTitulo" class="col-sm-2 col-form-label">Título</label>
-                    <div class="col-sm-10">
-                      <input type="text" class="form-control" id="inputEditarTitulo" name="titulo">
-                    </div>
-                  </div>
-                  <div class="row mb-3">
-                    <label for="inputEditarSubtitulo" class="col-sm-2 col-form-label">Subtítulo</label>
-                    <div class="col-sm-10">
-                      <input type="text" class="form-control" id="inputEditarSubtitulo" name="subtitulo">
-                    </div>
-                  </div>
-
-                  <div class="row mb-3">
-                    <div id="editor"></div>
-                  </div>
-
-                  <div class="row mb-3">
-                    <label class="form-label" for="inputEditarCategoria"> Categoría</label>
-                    <select class="form-select" id="inputEditarCategoria" name="idCategoria">
-                      <!-- Aquí se meterán las categorías -->
-                    </select>
-                  </div>
-                  <div class="row mb-3">
-                    <label for="inputEditarFecha" class="col-sm-12 col-form-label">Fecha de Creación</label>
-                    <div class="col-sm-4">
-                      <input type="date" class="form-control" id="inputEditarFecha" name="fechaCreacion">
-                    </div>
-                  </div>
-                  <div class="row mb-3">
-                    <div class="col-sm-10">
-                      <div class="form-check">
-                        <input class="form-check-input"
-                          type="checkbox"
-                          id="inputEditarPublicado"
-                          name="publicado">
-                        <label class="form-check-label" for="inputEditarPublicado">Publicado</label>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </form>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="inputEditarCategoria" class="form-label">Categoría</label>
+              <select class="form-select" id="inputEditarCategoria"></select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="inputEditarFecha" class="form-label">Fecha de creación</label>
+              <input type="date" class="form-control" id="inputEditarFecha">
             </div>
           </div>
+
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="inputEditarPublicado">
+            <label class="form-check-label" for="inputEditarPublicado">Publicado</label>
+          </div>
         </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button"
-          class="btn btn-secondary"
-          data-bs-dismiss="modal">
-          Salir sin guardar
-        </button>
-
-        <button id="botModalEditar"
-          type="button"
-          class="btn btn-primary">
-          Guardar cambios
-        </button>
-      </div>
-
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Salir sin guardar</button>
+          <button type="submit" class="btn btn-primary">Guardar cambios</button>
+        </div>
+      </form>
     </div>
   </div>
 </div>
 
-<!-- Modal de eliminar articulos-->
 <div class="modal fade" id="borrarModal" tabindex="-1" aria-labelledby="eliminarModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
         <h1 class="modal-title fs-5" id="eliminarModalLabel">Eliminar un artículo</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
       <div class="modal-body">
-
         <div class="callout callout-danger">
           <p class="mb-0 fw-semibold">¿Está seguro de que desea eliminar este artículo?</p>
           <small class="text-secondary">Esto no se puede deshacer.</small>
         </div>
-
         <div>
           <p class="mb-0 fw-semibold">Título</p>
-          <small class="text-secondary" id="modalEliminarTitulo">
-
-          </small>
+          <small class="text-secondary" id="modalEliminarTitulo"></small>
         </div>
         <div>
           <p class="mb-0 fw-semibold">Autor</p>
-          <small class="text-secondary" id="modalEliminarAutor">
-
-          </small>
+          <small class="text-secondary" id="modalEliminarAutor"></small>
         </div>
         <div>
-          <p class="mb-0 fw-semibold">Fecha de Creación</p>
-          <small class="text-secondary" id="modalEliminarFecha">
-          </small>
+          <p class="mb-0 fw-semibold">Fecha de creación</p>
+          <small class="text-secondary" id="modalEliminarFecha"></small>
         </div>
-
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-        <button type="button" class="btn btn-danger" id="botConfirmarEliminarPost">Confirmar eliminacion</button>
+        <button type="button" class="btn btn-danger" id="botConfirmarEliminarPost">Confirmar eliminación</button>
       </div>
     </div>
   </div>
 </div>
 
 <script>
-  creaTabla();
+  $(function() {
+    const urlControlador = 'controladores/controladorPostAdmin.php';
+    const miId = <?= (int) idUsuarioActual() ?>;
+    const esAdmin = <?= rolActual() === 1 ? 'true' : 'false' ?>;
+    let tabla = null;
 
-  function creaTabla() {
-    $.ajax({
-      method: "POST",
-      url: "controladores/controladorPostAdmin.php",
-      data: {
-        'orden': 'listarPosts'
-      }
-    }).done(function(respuesta) {
+    const modalEditar = () => bootstrap.Modal.getOrCreateInstance(document.getElementById('editarModal'));
+    const modalBorrar = () => bootstrap.Modal.getOrCreateInstance(document.getElementById('borrarModal'));
 
-      // Usamos Tabulator, cargado en el index
-      var table = new Tabulator("#postTable", {
-        data: respuesta, //assign data to table
-        pagination: true,
-        paginationSize: 10,
-        paginationSizeSelector: [10, 25, 50, 100],
-        movableColumns: true,
-        //autoColumns:true, //create columns from data field names
-        columns: [{
-            field: "idCategoria",
-            visible: false
-          },
-          {
-            field: "texto",
-            visible: false
-          },
-          {
-            field: "idUsuario",
-            visible: false
-          },
-          {
-            field: "imagenFondo",
-            title: "Imagen de fondo",
-            visible: false
-          },
-          {
-            field: "idPost",
-            title: "Nº",
-            hozAlign: "center",
-            width: "5%"
-          },
-          {
-            field: "titulo",
-            title: "Título",
-            headerFilter: 'input'
-          },
-          {
-            field: "nombreCompleto",
-            title: "Usuario"
-          },
-          {
-            field: "nombreCategoria",
-            title: "Categoria"
-          },
-          {
-            field: "fechaCreacion",
-            title: "Fecha de Creación"
-          },
-          {
-            field: "publicado",
-            title: "Publicado",
-            formatter: function(cell) {
-              return Number(cell.getValue()) === 1 ? "✔️" : "❌";
-            },
-            headerFilter: 'tickCross'
-          }
-        ],
-        layout: "fitColumns", //fit columns to width of table
-        //pagination:"local",       //paginate the data            
-      });
+    const iconos = Quill.import('ui/icons');
+    iconos.undo = '<i class="bi bi-arrow-counterclockwise"></i>';
+    iconos.redo = '<i class="bi bi-arrow-clockwise"></i>';
 
-      // Añadimos una columna para los botones de editar y eliminar
-      table.on("tableBuilt", function() {
-        table.addColumn({
-          title: "Acciones",
-          field: "acciones",
-          download: false,
-          formatter: function(cell) {
-            const datos = cell.getRow().getData();
-            return `
-                      <button class="btn btn-primary btn-sm" id="` + datos.idPost + `" onClick="editaPost()" data-bs-toggle="modal" data-bs-target="#editarModal">Editar</button>
-                      <button class="btn btn-danger btn-sm" id="` + datos.idPost + `" onClick="borraPost()" data-bs-toggle="modal" data-bs-target="#borrarModal">Borrar</button>
-                  `;
-          }
-        }, false); // Fin addColumn
-      }); // Fin table.on
-
-      // Funcionalidad de botones de descarga y exportacion
-      $('#export-csv').click(function() {
-        table.download("csv", "articulos.csv")
-      });
-
-      $('#export-pdf').click(function() {
-        table.download("pdf", "articulos.pdf", {
-          orientation: "portrait",
-          title: "Artículos de Bitácora",
-          jsPDF: {
-            unit: "cm",
-          },
-          autoTable: {
-            margin: {
-              top: 2,
-              right: 2,
-              bottom: 2,
-              left: 2
-            },
-            // Estilo por defecto de todas las celdas
-            styles: {
-              fontSize: 10,
-              textColor: [0, 0, 0], // texto negro
-              fillColor: [255, 255, 255], // fondo blanco
-              lineColor: [180, 180, 180], // líneas grises
-              lineWidth: 0.02
-            },
-            // Encabezado
-            headStyles: {
-              fillColor: [0, 70, 160], // azul
-              textColor: [255, 255, 255], // blanco
-              lineColor: [0, 70, 160], // mismo azul (sin líneas grises)
-              lineWidth: 0.02,
-              fontStyle: "bold"
-            },
-            // Filas de datos
-            bodyStyles: {
-              fillColor: [255, 255, 255],
-              textColor: [0, 0, 0]
-            }
-          },
-          documentProcessing: function(doc) {
-            // Número de página centrado en el margen inferior
-            const pageCount = doc.internal.getNumberOfPages();
-            for (let i = 1; i <= pageCount; i++) {
-              doc.setPage(i);
-              doc.setFontSize(10);
-              doc.setTextColor(100);
-              const pageWidth = doc.internal.pageSize.getWidth();
-              const pageHeight = doc.internal.pageSize.getHeight();
-              doc.text(
-                "Página " + i + " de " + pageCount,
-                pageWidth / 2,
-                pageHeight - 0.8, {
-                  align: "center"
-                }
-              );
-            }
-          }
-        });
-      }); // Fin del botón de exportacion a pdf
-
-
-      document.getElementById('table-filter').addEventListener('input', (event) => {
-        const value = event.target.value;
-        if (value) {
-          table.setFilter([
+    const quill = new Quill('#editor', {
+      theme: 'snow',
+      modules: {
+        history: {
+          delay: 2500,
+          userOnly: true,
+          maxStack: 50
+        },
+        toolbar: {
+          container: [
             [{
-                field: 'titulo',
-                type: 'like',
-                value: value
-              },
-              {
-                field: 'subtitulo',
-                type: 'like',
-                value: value
-              },
-            ],
-          ]);
-        } else {
-          table.clearFilter();
+              font: []
+            }, {
+              size: ['small', false, 'large', 'huge']
+            }],
+            ['bold', 'italic', 'underline', 'strike', {
+              script: 'sub'
+            }, {
+              script: 'super'
+            }, {
+              color: []
+            }, {
+              background: []
+            }],
+            [{
+              align: []
+            }, {
+              header: 1
+            }, {
+              header: 2
+            }, {
+              header: 3
+            }],
+            ['blockquote', 'link', 'image', 'video'],
+            [{
+              list: 'ordered'
+            }, {
+              list: 'bullet'
+            }, {
+              list: 'check'
+            }, {
+              indent: '-1'
+            }, {
+              indent: '+1'
+            }],
+            ['undo', 'redo', 'clean']
+          ],
+          handlers: {
+            undo: function() {
+              this.quill.history.undo();
+            },
+            redo: function() {
+              this.quill.history.redo();
+            }
+          }
+        }
+      }
+    });
+
+    function hoy() {
+      return new Date().toLocaleDateString('sv-SE');
+    }
+
+    function cargarCategorias() {
+      $.ajax({
+        method: "POST",
+        url: urlControlador,
+        data: {
+          'orden': 'listarCategorias'
+        }
+      }).done(function(respuesta) {
+        const selector = $('#inputEditarCategoria').empty();
+
+        selector.append($('<option>').val('').text('Seleccione una categoría'));
+
+        for (const categoria of respuesta) {
+          selector.append($('<option>').val(categoria.idCategoria).text(categoria.nombreCategoria));
         }
       });
+    }
 
-    }); // Fin ajax
-  } // Fin crea Tabla()
-
-  function crearPost() {
-    event.preventDefault();
-    let categoriaArticulo
-
-    quill.clipboard.dangerouslyPasteHTML('');
-    $('#inputEditarId').val('');
-    $('#inputEditarTitulo').val('');
-    $('#inputEditarSubtitulo').val('');
-    $('#inputEditarTexto').val('');
-    $('#inputEditarFecha').val('');
-    $('#inputEditarImagen').val('');
-    $('#inputEditarPublicado').prop('checked', true);
-    $('#botModalEditar').click(confirmarEditarPost);
-
-    // Rellenamos los input de categorias con todas
-    $.ajax({
-      method: "POST",
-      url: "controladores/controladorPostAdmin.php",
-      data: {
-        "orden": "listarCategorias",
-      },
-    }).done(function(respuesta) {
-      if (respuesta.error) {
-        console.log(respuesta.error);
-      } else {
-
-        $('#inputEditarCategoria').text('');
-        let option = '<option selected>Seleccione una categoría</option>'
-        $('#inputEditarCategoria').append(option)
-        for (let categoria of respuesta) {
-          $('#inputEditarCategoria').append($('<option>').val(categoria.idCategoria).text(categoria.nombreCategoria));
-        } // Fin for
-
-      } // Fin else
-    }); // Fin ajax
-
-  } // Fin crearPost()
-
-  function editaPost() {
-    event.preventDefault();
-    const id = event.target.id;
-    let categoriaArticulo;
-
-    // Recogemos los datos del post para rellenarlos en el formulario como placeholders
-    $.ajax({
-      method: "POST",
-      url: "controladores/controladorPostAdmin.php",
-      data: {
-        "orden": "buscarPost",
-        "idPost": id
-      },
-    }).done(function(respuesta) {
-      if (respuesta.error) {
-        console.log(respuesta.error);
-      } else {
-
-        $('#inputEditarId').val(respuesta.idPost);
-        $('#inputEditarIdUsuario').val(respuesta.idUsuario);
-        $('#inputEditarTitulo').val(respuesta.titulo);
-        $('#inputEditarSubtitulo').val(respuesta.subtitulo);
-        quill.clipboard.dangerouslyPasteHTML(respuesta.texto);
-        //$('#inputEditarTexto').val(respuesta.texto);
-        $('#inputEditarFecha').val(respuesta.fechaCreacion);
-        $('#inputEditarImagen').val(respuesta.imagenFondo);
-        categoriaArticulo = respuesta.idCategoria; // Para usarlo en el siguiente ajax de las categorias
-
-        if (respuesta.publicado == 1) {
-          $('#inputEditarPublicado').prop('checked', true);
-        } else {
-          $('#inputEditarPublicado').prop('checked', false);
+    function cargarTabla() {
+      $.ajax({
+        method: "POST",
+        url: urlControlador,
+        data: {
+          'orden': 'listarPosts'
+        }
+      }).done(function(respuesta) {
+        if (tabla !== null) {
+          tabla.setData(respuesta);
+          return;
         }
 
-      } // Fin else
-    }); // Fin ajax
+        tabla = new Tabulator('#postTable', {
+          data: respuesta,
+          index: 'idPost',
+          layout: 'fitColumns',
+          pagination: true,
+          paginationSize: 10,
+          paginationSizeSelector: [10, 25, 50, 100],
+          movableColumns: true,
+          placeholder: 'No hay artículos todavía.',
+          columns: [{
+              field: 'subtitulo',
+              visible: false
+            },
+            {
+              field: 'idPost',
+              title: 'Nº',
+              hozAlign: 'center',
+              width: 70
+            },
+            {
+              field: 'titulo',
+              title: 'Título',
+              headerFilter: 'input'
+            },
+            {
+              field: 'nombreCompleto',
+              title: 'Usuario'
+            },
+            {
+              field: 'nombreCategoria',
+              title: 'Categoría'
+            },
+            {
+              field: 'fechaCreacion',
+              title: 'Fecha de creación'
+            },
+            {
+              field: 'publicado',
+              title: 'Publicado',
+              hozAlign: 'center',
+              headerFilter: 'tickCross',
+              formatter: function(celda) {
+                return Number(celda.getValue()) === 1 ? '✔️' : '❌';
+              }
+            },
+            {
+              field: 'acciones',
+              title: 'Acciones',
+              download: false,
+              headerSort: false,
+              hozAlign: 'center',
+              width: 190,
+              formatter: function(celda) {
+                const datos = celda.getRow().getData();
+                const id = parseInt(datos.idPost, 10);
 
+                if (!esAdmin && parseInt(datos.idUsuario, 10) !== miId) {
+                  return '<span class="text-secondary small">—</span>';
+                }
 
-    // Rellenamos los input de categorias con todas, y como placeholder la que tenga el post inicialmente
-    $.ajax({
-      method: "POST",
-      url: "controladores/controladorPostAdmin.php",
-      data: {
-        "orden": "listarCategorias",
-      },
-    }).done(function(respuesta) {
-      if (respuesta.error) {
-        console.log(respuesta.error);
+                return '<button type="button" class="btn btn-primary btn-sm btn-editar" data-id="' + id + '">Editar</button> <button type="button" class="btn btn-danger btn-sm btn-borrar" data-id="' + id + '">Borrar</button>';
+              }
+            }
+          ]
+        });
+      });
+    }
+
+    $('#botCrearPost').on('click', function() {
+      $('#tituloModalPost').text('Nuevo artículo');
+      $('#inputEditarId').val('');
+      $('#inputEditarImagen').val('');
+      $('#inputEditarTitulo').val('');
+      $('#inputEditarSubtitulo').val('');
+      $('#inputEditarCategoria').val('');
+      $('#inputEditarFecha').val(hoy());
+      $('#inputEditarPublicado').prop('checked', true);
+      quill.setText('');
+      quill.history.clear();
+      modalEditar().show();
+    });
+
+    $('#postTable').on('click', '.btn-editar', function() {
+      $.ajax({
+        method: "POST",
+        url: urlControlador,
+        data: {
+          'orden': 'buscarPost',
+          'idPost': $(this).data('id')
+        }
+      }).done(function(post) {
+        $('#tituloModalPost').text('Editar artículo');
+        $('#inputEditarId').val(post.idPost);
+        $('#inputEditarImagen').val(post.imagenFondo ?? '');
+        $('#inputEditarTitulo').val(post.titulo);
+        $('#inputEditarSubtitulo').val(post.subtitulo);
+        $('#inputEditarCategoria').val(String(post.idCategoria));
+        $('#inputEditarFecha').val(post.fechaCreacion);
+        $('#inputEditarPublicado').prop('checked', parseInt(post.publicado, 10) === 1);
+        quill.clipboard.dangerouslyPasteHTML(post.texto ?? '');
+        quill.history.clear();
+        modalEditar().show();
+      });
+    });
+
+    document.getElementById('editarModal').addEventListener('shown.bs.modal', function() {
+      $('#inputEditarTitulo').trigger('focus');
+    });
+
+    $('#formPost').on('submit', function(evento) {
+      evento.preventDefault();
+
+      const datos = {
+        'orden': 'guardarPost',
+        'idPost': $('#inputEditarId').val(),
+        'idCategoria': $('#inputEditarCategoria').val(),
+        'titulo': $('#inputEditarTitulo').val(),
+        'subtitulo': $('#inputEditarSubtitulo').val(),
+        'texto': quill.getSemanticHTML(),
+        'imagenFondo': $('#inputEditarImagen').val(),
+        'fechaCreacion': $('#inputEditarFecha').val()
+      };
+
+      if ($('#inputEditarPublicado').is(':checked')) {
+        datos.publicado = 'on';
+      }
+
+      $.ajax({
+        method: "POST",
+        url: urlControlador,
+        data: datos
+      }).done(function(respuesta) {
+        modalEditar().hide();
+        mostrarAviso('exito', respuesta.exito);
+        cargarTabla();
+      });
+    });
+
+    $('#postTable').on('click', '.btn-borrar', function() {
+      const datos = tabla.getRow($(this).data('id')).getData();
+
+      $('#modalEliminarTitulo').text(datos.titulo);
+      $('#modalEliminarAutor').text(datos.nombreCompleto);
+      $('#modalEliminarFecha').text(datos.fechaCreacion);
+      $('#botConfirmarEliminarPost').data('id', datos.idPost);
+      modalBorrar().show();
+    });
+
+    $('#botConfirmarEliminarPost').on('click', function() {
+      $.ajax({
+        method: "POST",
+        url: urlControlador,
+        data: {
+          'orden': 'borrar',
+          'idPost': $(this).data('id')
+        }
+      }).done(function(respuesta) {
+        mostrarAviso('exito', respuesta.exito);
+        cargarTabla();
+      }).always(function() {
+        modalBorrar().hide();
+      });
+    });
+
+    $('#filtroPosts').on('input', function() {
+      if (tabla === null) {
+        return;
+      }
+
+      const valor = $(this).val();
+
+      if (valor) {
+        tabla.setFilter([
+          [{
+              field: 'titulo',
+              type: 'like',
+              value: valor
+            },
+            {
+              field: 'subtitulo',
+              type: 'like',
+              value: valor
+            }
+          ]
+        ]);
       } else {
+        tabla.clearFilter();
+      }
+    });
 
-        $('#inputEditarCategoria').text('');
-        for (let categoria of respuesta) {
+    $('#botExportarCsv').on('click', function() {
+      if (tabla !== null) {
+        tabla.download('csv', 'articulos.csv');
+      }
+    });
 
-          if (categoriaArticulo == categoria['idCategoria']) {
-            $('#inputEditarCategoria').append($('<option selected>').val(categoria['idCategoria']).text(categoria['nombreCategoria']));
-          } else {
-            $('#inputEditarCategoria').append($('<option>').val(categoria['idCategoria']).text(categoria['nombreCategoria']));
+    $('#botExportarPdf').on('click', function() {
+      if (tabla === null) {
+        return;
+      }
+
+      tabla.download('pdf', 'articulos.pdf', {
+        orientation: 'portrait',
+        title: 'Artículos de Bitácora',
+        jsPDF: {
+          unit: 'cm'
+        },
+        autoTable: {
+          margin: {
+            top: 2,
+            right: 2,
+            bottom: 2,
+            left: 2
+          },
+          styles: {
+            fontSize: 10,
+            textColor: [0, 0, 0],
+            fillColor: [255, 255, 255],
+            lineColor: [180, 180, 180],
+            lineWidth: 0.02
+          },
+          headStyles: {
+            fillColor: [0, 70, 160],
+            textColor: [255, 255, 255],
+            lineColor: [0, 70, 160],
+            lineWidth: 0.02,
+            fontStyle: 'bold'
+          },
+          bodyStyles: {
+            fillColor: [255, 255, 255],
+            textColor: [0, 0, 0]
           }
-        } // Fin for
+        },
+        documentProcessing: function(doc) {
+          const totalPaginas = doc.internal.getNumberOfPages();
 
-        // Le damos un listener al boton de confirmar
-        $('#botModalEditar').click(confirmarEditarPost);
-
-      } // Fin else
-    }); // Fin ajax
-
-  } // Fin editaPost()
-
-  function confirmarEditarPost() {
-
-    // Recogemos el contenido del editor quill y lo colocamos como value del campo formulario input
-    $('#inputEditarTexto').val(quill.getSemanticHTML());
-
-    let datos = $('#formEditarPost').serialize();
-
-    $.ajax({
-      method: "POST",
-      url: "controladores/controladorPostAdmin.php",
-      data: datos
-    }).done(function(respuesta) {
-      if (respuesta.error) {
-        console.log(respuesta.error);
-      } else {
-
-        $('#editarModal').modal('hide');
-
-        // Personalizamos el toast de información
-        if (respuesta.exito) {
-          $('#toastTitulo').text('Correcto')
-          $('#toastMensaje').text(respuesta.exito)
-          $('#toastIcono').text('')
-          $('#toastIcono').append('<i class="bi bi-hand-thumbs-up"></i> &nbsp;')
-          $('#toastHeader').removeClass('bg-danger')
-          $('#toastHeader').addClass('bg-success')
-        } else {
-          $('#toastTitulo').text('Error')
-          $('#toastMensaje').text(respuesta.error)
-          $('#toastIcono').text('')
-          $('#toastIcono').append('<i class="bi bi-exclamation-triangle"></i>&nbsp; ')
-          $('#toastHeader').removeClass('bg-success')
-          $('#toastHeader').addClass('bg-danger')
+          for (let n = 1; n <= totalPaginas; n++) {
+            doc.setPage(n);
+            doc.setFontSize(10);
+            doc.setTextColor(100);
+            doc.text(
+              'Página ' + n + ' de ' + totalPaginas,
+              doc.internal.pageSize.getWidth() / 2,
+              doc.internal.pageSize.getHeight() - 0.8, {
+                align: 'center'
+              }
+            );
+          }
         }
-        muestraToast();
-        $('#postTable').text('');
-        creaTabla();
+      });
+    });
 
-      } // Fin else
-    }); // Fin ajax
-
-  } // Fin confirmarEditarPost()
-
-  function borraPost() {
-    event.preventDefault();
-    const id = event.target.id;
-
-    $.ajax({
-      method: "POST",
-      url: "controladores/controladorPostAdmin.php",
-      data: {
-        "orden": "buscarPost",
-        "idPost": id
-      },
-    }).done(function(respuesta) {
-      if (respuesta.error) {
-        console.log(respuesta.error);
-      } else {
-
-        $('#modalEliminarTitulo').text(respuesta.titulo);
-        $('#modalEliminarAutor').text(respuesta.nombreCompleto);
-        $('#modalEliminarFecha').text(respuesta.fechaCreacion);
-
-        // Le damos un onClick al boton de confirmar del modal
-        $('#botConfirmarEliminarPost').attr('onclick', `confirmarEliminarPost(${respuesta.idPost})`);
-
-      } // Fin else
-    }); // Fin ajax
-  } // Fin borraPost()
-
-  function confirmarEliminarPost(idPost) {
-
-    $.ajax({
-      method: "POST",
-      url: "controladores/controladorPostAdmin.php",
-      data: {
-        "orden": "borrar",
-        "idPost": idPost
-      },
-    }).done(function(respuesta) {
-      if (respuesta.error) {
-        console.log(respuesta.error);
-      } else {
-        $('#borrarModal').modal('hide');
-
-        // Personalizamos el toast de información
-        if (respuesta.exito) {
-          $('#toastTitulo').text('Correcto')
-          $('#toastMensaje').text(respuesta.exito)
-          $('#toastIcono').text('')
-          $('#toastIcono').append('<i class="bi bi-hand-thumbs-up"></i> &nbsp;')
-          $('#toastHeader').removeClass('bg-danger')
-          $('#toastHeader').addClass('bg-success')
-        } else {
-          $('#toastTitulo').text('Error')
-          $('#toastMensaje').text(respuesta.error)
-          $('#toastIcono').text('')
-          $('#toastIcono').append('<i class="bi bi-exclamation-triangle"></i>&nbsp; ')
-          $('#toastHeader').removeClass('bg-success')
-          $('#toastHeader').addClass('bg-danger')
-        }
-        muestraToast();
-        $('#postTable').text('');
-        creaTabla();
-      } // Fin else
-    }); // Fin ajax
-
-  } // Fin confirmarEliminarPost()
-
-  // Cosas para el editor de texto
-  //Editor Quill ---------------------------------------------------------------------
-  const toolbarOptions = [
-    [{
-        font: []
-      },
-      {
-        size: ['small', false, 'large', 'huge']
-      }
-    ],
-    [
-      'bold', 'italic', 'underline', 'strike',
-      {
-        script: 'sub'
-      }, {
-        script: 'super'
-      },
-      {
-        color: []
-      },
-      {
-        background: []
-      }
-    ],
-    [{
-        align: []
-      },
-      {
-        header: 1
-      },
-      {
-        header: 2
-      },
-      {
-        header: 3
-      }
-    ],
-    [
-      'blockquote',
-      'link',
-      'image',
-      'video'
-    ],
-    [{
-        list: 'ordered'
-      },
-      {
-        list: 'bullet'
-      },
-      {
-        list: 'check'
-      },
-      {
-        indent: '-1'
-      },
-      {
-        indent: '+1'
-      }
-    ],
-    [
-      'undo',
-      'redo',
-      'clean'
-    ]
-  ];
-  //lo siguiente agrega css a la página para que el separador sea una linea gris vertical
-  if (!$('#quill-toolbar-style').length) {
-    $('<style id="quill-toolbar-style">.ql-toolbar .ql-formats:not(:last-child){border-right:1px solid #ddd;padding-right:10px;margin-right:10px}</style>').appendTo('head');
-  }
-  //definir los iconos de deshacer/rehacer
-  const icons = Quill.import('ui/icons');
-  icons.undo = '<i class="bi bi-arrow-counterclockwise"></i>';
-  icons.redo = '<i class="bi bi-arrow-clockwise"></i>';
-
-  const quill = new Quill('#editor', {
-    modules: {
-      history: { // Enable with custom configurations
-        delay: 2500,
-        userOnly: true,
-        maxStack: 50
-      },
-      toolbar: toolbarOptions,
-    },
-    handlers: {
-      undo() {
-        this.quill.history.undo();
-      },
-      redo() {
-        this.quill.history.redo();
-      }
-    },
-    theme: 'snow',
+    cargarCategorias();
+    cargarTabla();
   });
-
 </script>

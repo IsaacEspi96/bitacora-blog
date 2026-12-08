@@ -14,20 +14,20 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h1 class="modal-title fs-5" id="loginModalLabel">Acceso de usuarios</h1>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body">
 
                 <form id="loginForm">
                     <div class="form-floating">
-                        <input class="form-control" id="username" type="text" placeholder="Ingrese su nombre de usuario..." data-sb-validations="required" />
+                        <input class="form-control" id="username" type="text" autocomplete="username" placeholder="Ingrese su nombre de usuario..." data-sb-validations="required" />
                         <label for="username">Nombre:</label>
                         <div class="invalid-feedback" data-sb-feedback="name:required">Nombre de usuario incorrecto.</div>
                     </div>
                     <div class="form-floating">
-                        <input class="form-control" id="contraseña" type="password" placeholder="Ingrese su contraseña..." data-sb-validations="required" />
+                        <input class="form-control" id="contraseña" type="password" autocomplete="current-password" placeholder="Ingrese su contraseña..." data-sb-validations="required" />
                         <label for="contraseña">Contraseña:</label>
-                        <div class="invalid-feedback" data-sb-feedback="name:required">Contrasea incorrecta.</div>
+                        <div class="invalid-feedback" data-sb-feedback="name:required">Contraseña incorrecta.</div>
                     </div>
                     <div class="form-check mt-4">
                         <input class="form-check-input" id="recordar" name="recordar" type="checkbox" />
@@ -53,7 +53,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h1 class="modal-title fs-5" id="recuperacionModalLabel">Recuperación de Contraseña</h1>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body">
 
@@ -82,8 +82,8 @@
 <nav class="navbar navbar-expand-lg navbar-light" id="mainNav">
     <div class="container px-4 px-lg-5">
         <a class="navbar-brand" href="index.php">Bitácora</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
-            Menu
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive" aria-controls="navbarResponsive" aria-expanded="false" aria-label="Mostrar u ocultar el menú">
+            Menú
             <i class="fas fa-bars"></i>
         </button>
         <div class="collapse navbar-collapse" id="navbarResponsive">
@@ -100,7 +100,7 @@
             <div class="col-md-10 col-lg-8 col-xl-7">
                 <div id="tituloPost" class="site-heading">
                     <h1>Bitácora</h1>
-                    <span class="subheading">A Blog Theme by Start Bootstrap</span>
+                    <span class="subheading">Notas sobre desarrollo web</span>
                 </div>
             </div>
         </div>
