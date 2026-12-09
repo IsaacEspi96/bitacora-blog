@@ -56,3 +56,134 @@ $(document).on("click", "#botDesconectar", function () {
     window.location.href = "../index.php";
   });
 });
+
+document.addEventListener("DOMContentLoaded", function () {
+  const cuerpo = document.body;
+  let puntoCorte = 992;
+  let temporizador;
+
+  function calcularPuntoCorte() {
+    const marca = document.querySelector('[class*="sidebar-expand"]');
+
+    if (!marca) {
+      return;
+    }
+
+    const valor = Number(
+      getComputedStyle(marca, "::before")
+        .getPropertyValue("content")
+        .replace(/[^\d.-]/g, ""),
+    );
+
+    if (valor > 0) {
+      puntoCorte = valor;
+    }
+  }
+
+  function esMovil() {
+    return window.innerWidth <= puntoCorte;
+  }
+
+  function estaColapsada() {
+    return cuerpo.classList.contains("sidebar-collapse");
+  }
+
+  function abrirBarra() {
+    cuerpo.classList.remove("sidebar-collapse");
+
+    if (esMovil()) {
+      cuerpo.classList.add("sidebar-open");
+    }
+  }
+
+  function cerrarBarra() {
+    cuerpo.classList.remove("sidebar-open");
+    cuerpo.classList.add("sidebar-collapse");
+  }
+
+  function ajustarBarraAlTamano() {
+    if (esMovil()) {
+      if (!cuerpo.classList.contains("sidebar-open")) {
+        cerrarBarra();
+      }
+    } else if (
+      !(cuerpo.classList.contains("sidebar-mini") && estaColapsada())
+    ) {
+      abrirBarra();
+    }
+  }
+
+  if (document.querySelector(".app-sidebar")) {
+    calcularPuntoCorte();
+    ajustarBarraAlTamano();
+
+    const fondo = document.createElement("div");
+    fondo.className = "sidebar-overlay";
+    document.querySelector(".app-wrapper")?.append(fondo);
+
+    fondo.addEventListener("click", function (evento) {
+      evento.preventDefault();
+      cerrarBarra();
+    });
+
+    document
+      .querySelectorAll('[data-lte-toggle="sidebar"]')
+      .forEach(function (boton) {
+        boton.addEventListener("click", function (evento) {
+          evento.preventDefault();
+
+          if (estaColapsada()) {
+            abrirBarra();
+          } else {
+            cerrarBarra();
+          }
+        });
+      });
+  }
+
+  window.addEventListener("resize", function () {
+    clearTimeout(temporizador);
+    cuerpo.classList.add("hold-transition");
+    temporizador = setTimeout(function () {
+      cuerpo.classList.remove("hold-transition");
+    }, 200);
+
+    if (document.querySelector(".app-sidebar")) {
+      calcularPuntoCorte();
+      ajustarBarraAlTamano();
+    }
+  });
+
+  setTimeout(function () {
+    cuerpo.classList.add("app-loaded");
+  }, 400);
+
+  document
+    .querySelectorAll('[data-lte-toggle="fullscreen"]')
+    .forEach(function (boton) {
+      boton.addEventListener("click", function (evento) {
+        evento.preventDefault();
+
+        if (!document.fullscreenEnabled) {
+          return;
+        }
+
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(function () {});
+        } else {
+          document.documentElement.requestFullscreen().catch(function () {});
+        }
+      });
+    });
+
+  document.addEventListener("fullscreenchange", function () {
+    const pantallaCompleta = Boolean(document.fullscreenElement);
+
+    document
+      .querySelector('[data-lte-icon="maximize"]')
+      ?.classList.toggle("d-none", pantallaCompleta);
+    document
+      .querySelector('[data-lte-icon="minimize"]')
+      ?.classList.toggle("d-none", !pantallaCompleta);
+  });
+});

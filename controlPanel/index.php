@@ -11,12 +11,11 @@ if (!usuarioConectado() || rolActual() === 3) {
 
 <!doctype html>
 <html lang="es">
-<!--begin::Head-->
 
 <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
   <title>Panel de Control - Bitácora</title>
-  <script src="js/jquery-4.0.0.min.js"></script>
+  <script src="../js/jquery-4.0.0.min.js"></script>
   <script src="js/panel.js"></script>
   <link rel="icon" type="image/png" href="../assets/favicon.png">
   <link
@@ -24,7 +23,6 @@ if (!usuarioConectado() || rolActual() === 3) {
     rel="stylesheet">
   <script type="text/javascript" src="https://unpkg.com/tabulator-tables@6.5.0/dist/js/tabulator.min.js"></script>
 
-  <!--begin::Theme Init (prevents flash of incorrect theme on load, #6043)-->
   <script>
     (() => {
       'use strict';
@@ -32,12 +30,8 @@ if (!usuarioConectado() || rolActual() === 3) {
       let stored = null;
       try {
         stored = localStorage.getItem(STORAGE_KEY);
-      } catch {
-        // localStorage may be unavailable (private mode, sandboxed iframe).
-      }
+      } catch {}
       const prefersDark = globalThis.matchMedia('(prefers-color-scheme: dark)').matches;
-      // Mirror the resolution in _scripts.astro: explicit "dark"/"light" win,
-      // otherwise ("auto" or unset) fall back to the OS preference.
       let resolved = 'light';
       if (stored === 'dark' || stored === 'light') {
         resolved = stored;
@@ -48,24 +42,12 @@ if (!usuarioConectado() || rolActual() === 3) {
       document.documentElement.style.colorScheme = resolved;
     })();
   </script>
-  <!--end::Theme Init-->
-
-  <!--begin::Accessibility Meta Tags-->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" content="#007bff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" />
-  <!--end::Accessibility Meta Tags-->
-
   <meta name="description" content="Panel de control de Bitácora." />
-
-  <!--begin::Accessibility Features-->
-  <!-- Skip links will be dynamically added by accessibility.js -->
   <meta name="supported-color-schemes" content="light dark" />
-  <link rel="preload" href="./css/adminlte.css" as="style" />
-  <!--end::Accessibility Features-->
-
-  <!--begin::Fonts-->
   <link
     rel="stylesheet"
     href="https://cdn.jsdelivr.net/npm/@fontsource/source-sans-3@5.0.12/index.css"
@@ -73,32 +55,21 @@ if (!usuarioConectado() || rolActual() === 3) {
     crossorigin="anonymous"
     media="print"
     onload="this.media = 'all'" />
-  <!--end::Fonts-->
-
-  <!--begin::Third Party Plugin(OverlayScrollbars)-->
   <link
     rel="stylesheet"
     href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css"
     crossorigin="anonymous" />
-  <!--end::Third Party Plugin(OverlayScrollbars)-->
-
-  <!--begin::Third Party Plugin(Bootstrap Icons)-->
   <link
     rel="stylesheet"
     href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
     crossorigin="anonymous" />
-  <!--end::Third Party Plugin(Bootstrap Icons)-->
 
-  <!--begin::Required Plugin(AdminLTE)-->
-  <link rel="stylesheet" href="./css/adminlte.css" />
-  <!--end::Required Plugin(AdminLTE)-->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="./css/panel.css">
 
 </head>
-<!--end::Head-->
-<!--begin::Body-->
 
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
-  <!--begin::App Wrapper-->
   <div class="app-wrapper">
 
     <?php
@@ -137,27 +108,16 @@ if (!usuarioConectado() || rolActual() === 3) {
 
     ?>
 
-
-
   </div>
-  <!--end::App Wrapper-->
-  <!--begin::Script-->
-  <!--begin::Third Party Plugin(OverlayScrollbars)-->
   <script
     src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/browser/overlayscrollbars.browser.es6.min.js"
     crossorigin="anonymous"></script>
-  <!--end::Third Party Plugin(OverlayScrollbars)--><!--begin::Required Plugin(popperjs for Bootstrap 5)-->
   <script
     src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
     crossorigin="anonymous"></script>
-  <!--end::Required Plugin(popperjs for Bootstrap 5)--><!--begin::Required Plugin(Bootstrap 5)-->
   <script
     src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js"
     crossorigin="anonymous"></script>
-  <!--end::Required Plugin(Bootstrap 5)--><!--begin::Required Plugin(AdminLTE)-->
-  <script src="./js/adminlte.js"></script>
-  <!--end::Required Plugin(AdminLTE)-->
-  <!--begin::OverlayScrollbars Configure-->
   <script>
     const SELECTOR_SIDEBAR_WRAPPER = '.sidebar-wrapper';
     const Default = {
@@ -167,8 +127,6 @@ if (!usuarioConectado() || rolActual() === 3) {
     };
     document.addEventListener('DOMContentLoaded', function() {
       const sidebarWrapper = document.querySelector(SELECTOR_SIDEBAR_WRAPPER);
-
-      // Disable OverlayScrollbars on mobile devices to prevent touch interference
       const isMobile = window.innerWidth <= 992;
 
       if (
@@ -186,9 +144,7 @@ if (!usuarioConectado() || rolActual() === 3) {
       }
     });
   </script>
-  <!--end::OverlayScrollbars Configure-->
 
-  <!--begin::Color Mode Toggle (#6010)-->
   <script>
     (() => {
       'use strict';
@@ -214,7 +170,6 @@ if (!usuarioConectado() || rolActual() === 3) {
       setTheme(getPreferredTheme());
 
       const showActiveTheme = (theme) => {
-        // Highlight the active dropdown option
         document.querySelectorAll('[data-bs-theme-value]').forEach((el) => {
           el.classList.remove('active');
           el.setAttribute('aria-pressed', 'false');
@@ -228,7 +183,6 @@ if (!usuarioConectado() || rolActual() === 3) {
           const check = active.querySelector('.bi-check-lg');
           if (check) check.classList.remove('d-none');
         }
-        // Sync the topbar trigger icon
         document.querySelectorAll('[data-lte-theme-icon]').forEach((icon) => {
           icon.classList.toggle('d-none', icon.dataset.lteThemeIcon !== theme);
         });
@@ -252,10 +206,7 @@ if (!usuarioConectado() || rolActual() === 3) {
       });
     })();
   </script>
-  <!--end::Color Mode Toggle-->
 
-  <!--end::Script-->
 </body>
-<!--end::Body-->
 
 </html>
