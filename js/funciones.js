@@ -4,6 +4,23 @@ function escaparHtml(texto) {
     .html();
 }
 
+function mensajeError(xhr) {
+  return xhr.responseJSON && xhr.responseJSON.error
+    ? xhr.responseJSON.error
+    : "No se pudo completar la operación. Inténtelo de nuevo más tarde.";
+}
+
+function mostrarAviso(tipo, mensaje) {
+  const toast = $("#avisoToast");
+
+  toast
+    .removeClass("text-bg-success text-bg-danger")
+    .addClass(tipo === "exito" ? "text-bg-success" : "text-bg-danger");
+  $("#avisoTexto").text(mensaje);
+
+  bootstrap.Toast.getOrCreateInstance(toast[0], { delay: 5000 }).show();
+}
+
 function vistaPreviaPost(post) {
   return (
     '<div class="post-preview"><div data-id="' +
@@ -74,20 +91,26 @@ function rehacerMenu() {
           escaparHtml(boton.texto) +
           "</a></li>";
       } else {
+        const conHijos = boton.hijos;
+
         codigo =
           '<li class="nav-item' +
-          (boton.hijos ? " dropdown" : "") +
+          (conHijos ? " dropdown" : "") +
           '"><a id="' +
           boton.id +
           '" class="nav-link' +
-          (boton.hijos ? " dropdown-toggle" : "") +
+          (conHijos ? " dropdown-toggle" : "") +
           ' px-lg-3 py-3 py-lg-4" href="' +
-          boton.enlace +
-          '">' +
+          (conHijos ? "#" : boton.enlace) +
+          '"' +
+          (conHijos
+            ? ' role="button" data-bs-toggle="dropdown" aria-expanded="false"'
+            : "") +
+          ">" +
           escaparHtml(boton.texto) +
           "</a>";
 
-        if (boton.hijos) {
+        if (conHijos) {
           codigo +=
             '<ul id="subMenu' + boton.id + '" class="dropdown-menu"></ul>';
         }
@@ -132,13 +155,12 @@ function rehacerMenu() {
 
 function desconectarUsuario() {
   $.ajax({
-    //Pedimos al controlador que desconecte al usuario
     method: "POST",
     url: "controladores/controladorUsuario.php",
     data: {
       orden: "desconectar",
     },
-  }).done(function (resp) {
+  }).done(function () {
     rehacerMenu();
   });
-} // Fin desconectarUsuario()
+}

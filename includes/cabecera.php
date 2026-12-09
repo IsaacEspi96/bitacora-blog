@@ -7,8 +7,6 @@
     }
 </style>
 
-<!-- Modal de ingresar usuario-->
-
 <div class="modal fade" id="modalLogin" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -17,68 +15,57 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body">
-
-                <form id="loginForm">
+                <form id="loginForm" novalidate>
                     <div class="form-floating">
-                        <input class="form-control" id="username" type="text" autocomplete="username" placeholder="Ingrese su nombre de usuario..." data-sb-validations="required" />
-                        <label for="username">Nombre:</label>
-                        <div class="invalid-feedback" data-sb-feedback="name:required">Nombre de usuario incorrecto.</div>
+                        <input class="form-control" id="username" type="text" autocomplete="username" placeholder="Usuario" />
+                        <label for="username">Usuario:</label>
                     </div>
                     <div class="form-floating">
-                        <input class="form-control" id="contraseña" type="password" autocomplete="current-password" placeholder="Ingrese su contraseña..." data-sb-validations="required" />
+                        <input class="form-control" id="contraseña" type="password" autocomplete="current-password" placeholder="Contraseña" />
                         <label for="contraseña">Contraseña:</label>
-                        <div class="invalid-feedback" data-sb-feedback="name:required">Contraseña incorrecta.</div>
+                        <div class="invalid-feedback">Usuario o contraseña incorrectos.</div>
                     </div>
                     <div class="form-check mt-4">
                         <input class="form-check-input" id="recordar" name="recordar" type="checkbox" />
-                        <label for="recordar">Recuérdeme durante 10 días</label>
+                        <label class="form-check-label" for="recordar">Recuérdeme durante 10 días</label>
                     </div>
                     <div class="text-end">
                         <button id="recuperacion" name="recuperacion" type="button" class="btn btn-link" data-bs-toggle="modal" data-bs-target="#modalRecuperacion">¿Olvidó su contraseña?</button>
                     </div>
                 </form>
             </div>
-
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="botFormLoginCancelar">Cerrar</button>
-                <button type="button" class="btn btn-primary" id="botFormLoginAceptar">Aceptar</button>
+                <button type="submit" form="loginForm" class="btn btn-primary" id="botFormLoginAceptar">Aceptar</button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Modal de recuperación de contraseña -->
 <div class="modal fade" id="modalRecuperacion" tabindex="-1" aria-labelledby="recuperacionModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h1 class="modal-title fs-5" id="recuperacionModalLabel">Recuperación de Contraseña</h1>
+                <h1 class="modal-title fs-5" id="recuperacionModalLabel">Recuperación de contraseña</h1>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body">
-
-                <form id="recuperacionForm">
-                    <div>
-                        Introduzca su correo electrónico y le enviaremos un código de recuperación.
-                    </div>
+                <form id="recuperacionForm" novalidate>
+                    <p>Introduzca su correo electrónico y le enviaremos un código de recuperación.</p>
                     <div class="form-floating">
-                        <input class="form-control" id="email" type="email" placeholder="Escriba su correo electrónico..." data-sb-validations="required" />
-                        <label for="email">Correo Electrónico:</label>
-                        <div class="invalid-feedback" data-sb-feedback="name:required">Es necesario un correo electrónico.</div>
+                        <input class="form-control" id="email" type="email" autocomplete="email" placeholder="Correo electrónico" />
+                        <label for="email">Correo electrónico:</label>
                     </div>
                 </form>
-
             </div>
-
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="botFormRecuperacionCancelar">Cerrar</button>
-                <button type="button" class="btn btn-primary" id="botFormRecuperacionAceptar">Enviar código</button>
+                <button type="submit" form="recuperacionForm" class="btn btn-primary" id="botFormRecuperacionAceptar">Enviar código</button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Navigation-->
 <nav class="navbar navbar-expand-lg navbar-light" id="mainNav">
     <div class="container px-4 px-lg-5">
         <a class="navbar-brand" href="index.php">Bitácora</a>
@@ -93,7 +80,6 @@
     </div>
 </nav>
 
-<!-- Page Header-->
 <header class="masthead" style="background-image: url('assets/img/home-bg.jpg')">
     <div class="container position-relative px-4 px-lg-5">
         <div class="row gx-4 gx-lg-5 justify-content-center">
@@ -108,14 +94,14 @@
 </header>
 
 <script>
-    $(document).ready(function() {
+    $(function() {
+        const modalLogin = document.getElementById('modalLogin');
+        const modalRecuperacion = document.getElementById('modalRecuperacion');
 
-        function mensajeError(xhr) {
-            return (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : 'No se pudo completar la operación. Inténtelo de nuevo más tarde.';
-        }
+        $('#loginForm').on('submit', function(evento) {
+            evento.preventDefault();
 
-        $('#botFormLoginAceptar').click(function(event) {
-            event.preventDefault();
+            const boton = $('#botFormLoginAceptar').prop('disabled', true);
             $('#username, #contraseña').removeClass('is-invalid');
 
             $.ajax({
@@ -131,12 +117,52 @@
                 window.location.href = respuesta.destinoSalto;
             }).fail(function(xhr) {
                 if (xhr.status === 401) {
-                    $('#username').addClass('is-invalid');
-                    $('#contraseña').addClass('is-invalid');
+                    $('#username, #contraseña').addClass('is-invalid');
                 } else {
-                    alert(mensajeError(xhr));
+                    mostrarAviso('error', mensajeError(xhr));
                 }
+                boton.prop('disabled', false);
             });
+        });
+
+        $('#recuperacionForm').on('submit', function(evento) {
+            evento.preventDefault();
+
+            const boton = $('#botFormRecuperacionAceptar').prop('disabled', true);
+
+            $.ajax({
+                method: "POST",
+                url: "controladores/controladorUsuario.php",
+                data: {
+                    'email': $('#email').val(),
+                    'orden': 'recuperacion'
+                }
+            }).done(function(respuesta) {
+                mostrarAviso('exito', respuesta.exito);
+                bootstrap.Modal.getInstance(modalRecuperacion).hide();
+            }).fail(function(xhr) {
+                mostrarAviso('error', mensajeError(xhr));
+            }).always(function() {
+                boton.prop('disabled', false);
+            });
+        });
+
+        modalLogin.addEventListener('shown.bs.modal', function() {
+            $('#username').trigger('focus');
+        });
+
+        modalLogin.addEventListener('hidden.bs.modal', function() {
+            $('#contraseña').val('');
+            $('#username, #contraseña').removeClass('is-invalid');
+            $('#botFormLoginAceptar').prop('disabled', false);
+        });
+
+        modalRecuperacion.addEventListener('shown.bs.modal', function() {
+            $('#email').trigger('focus');
+        });
+
+        modalRecuperacion.addEventListener('hidden.bs.modal', function() {
+            $('#email').val('');
         });
 
         $.ajax({
@@ -148,24 +174,5 @@
         }).always(function() {
             rehacerMenu();
         });
-
-        $('#botFormRecuperacionAceptar').click(function(event) {
-            event.preventDefault();
-
-            $.ajax({
-                method: "POST",
-                url: "controladores/controladorUsuario.php",
-                data: {
-                    'email': $('#email').val(),
-                    'orden': 'recuperacion'
-                }
-            }).done(function(respuesta) {
-                alert(respuesta.exito);
-                bootstrap.Modal.getInstance(document.getElementById('modalRecuperacion')).hide();
-            }).fail(function(xhr) {
-                alert(mensajeError(xhr));
-            });
-        });
-
     });
 </script>

@@ -10,9 +10,7 @@ $urlBase = $_ENV['urlBase'];
 
 $botones = [
     ['id' => 'botInicio', 'texto' => 'Inicio', 'enlace' => $urlBase . '/index.php', 'hijos' => false, 'ordenacion' => 1],
-    ['id' => 'botCategorias', 'texto' => 'Categorias', 'enlace' => $urlBase . '/index.php', 'hijos' => true, 'ordenacion' => 2],
-    ['id' => 'botBuscar', 'texto' => 'Buscar', 'enlace' => $urlBase . '/index.php', 'hijos' => false, 'ordenacion' => 3],
-    ['id' => 'botContacto', 'texto' => 'Háblanos', 'enlace' => $urlBase . '/index.php', 'hijos' => false, 'ordenacion' => 4]
+    ['id' => 'botCategorias', 'texto' => 'Categorías', 'enlace' => $urlBase . '/index.php', 'hijos' => true, 'ordenacion' => 2]
 ];
 
 if (usuarioConectado()) {
