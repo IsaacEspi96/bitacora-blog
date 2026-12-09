@@ -14,7 +14,7 @@ $botones = [
 ];
 
 if (usuarioConectado()) {
-    $botones[] = ['id' => 'botUsuario', 'texto' => 'Tu cuenta', 'enlace' => $urlBase . '/index.php', 'hijos' => false, 'ordenacion' => 5];
+    $botones[] = ['id' => 'botUsuario', 'texto' => 'Tu cuenta', 'enlace' => $urlBase . '/cuenta.php', 'hijos' => false, 'ordenacion' => 5];
 
     if (in_array(rolActual(), [1, 2], true)) {
         $botones[] = ['id' => 'botPanelControl', 'texto' => 'Panel de Control', 'enlace' => $urlBase . '/controlPanel/index.php', 'hijos' => false, 'ordenacion' => 6];

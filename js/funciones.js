@@ -187,6 +187,11 @@ function desconectarUsuario() {
       orden: "desconectar",
     },
   }).done(function () {
+    if ($("[data-requiere-sesion]").length > 0) {
+      window.location.href = "index.php";
+      return;
+    }
+
     rehacerMenu();
   });
 }

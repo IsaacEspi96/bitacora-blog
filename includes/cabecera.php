@@ -85,8 +85,8 @@
         <div class="row gx-4 gx-lg-5 justify-content-center">
             <div class="col-md-10 col-lg-8 col-xl-7">
                 <div id="tituloPost" class="site-heading">
-                    <h1>Bitácora</h1>
-                    <span class="subheading">Notas sobre desarrollo web</span>
+                    <h1><?= htmlspecialchars($tituloCabecera ?? 'Bitácora', ENT_QUOTES, 'UTF-8') ?></h1>
+                    <span class="subheading"><?= htmlspecialchars($subtituloCabecera ?? 'Notas sobre desarrollo web', ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
             </div>
         </div>
@@ -173,6 +173,7 @@
             }
         }).always(function() {
             rehacerMenu();
+            $(document).trigger('sesionRevisada');
         });
     });
 </script>

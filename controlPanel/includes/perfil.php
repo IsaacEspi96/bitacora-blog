@@ -98,7 +98,7 @@
 
 <script>
     $(function() {
-        const urlControlador = 'controladores/controladorPerfil.php';
+        const urlControlador = '../controladores/controladorPerfil.php';
         const patronPassword = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z0-9\s])[^\s]{8,}$/;
 
         function formatearFecha(valor) {

@@ -1,7 +1,7 @@
 <?php
-require_once __DIR__ . '/../../includes/api.php';
-require_once __DIR__ . '/../../includes/password.php';
-require_once __DIR__ . '/../../clases/usuario.php';
+require_once __DIR__ . '/../includes/api.php';
+require_once __DIR__ . '/../includes/password.php';
+require_once __DIR__ . '/../clases/usuario.php';
 
 exigirRol([1, 2, 3]);
 
