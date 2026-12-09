@@ -21,15 +21,33 @@ function mostrarAviso(tipo, mensaje) {
   bootstrap.Toast.getOrCreateInstance(toast[0], { delay: 5000 }).show();
 }
 
+let tituloPortada = "";
+
+$(function () {
+  tituloPortada = $("#tituloPost").html() ?? "";
+});
+
+function restaurarTitulo() {
+  $("#tituloPost").html(tituloPortada);
+}
+
+function botonVolver() {
+  return $('<div class="d-flex justify-content-end mb-4">').append(
+    $(
+      '<button type="button" class="btn btn-primary text-uppercase volverListado">',
+    ).text("← Volver al listado"),
+  );
+}
+
 function vistaPreviaPost(post) {
   return (
-    '<div class="post-preview"><div data-id="' +
+    '<div class="post-preview"><a href="#" class="mostrarPost" data-id="' +
     parseInt(post.idPost, 10) +
-    '" class="mostrarPost"><h2 class="post-title">' +
+    '"><h2 class="post-title">' +
     escaparHtml(post.titulo) +
     '</h2><h3 class="post-subtitle">' +
     escaparHtml(post.subtitulo) +
-    '</h3></div><p class="post-meta">Creado por <i>' +
+    '</h3></a><p class="post-meta">Creado por <i>' +
     escaparHtml(post.nombreCompleto) +
     "</i> el " +
     escaparHtml(post.fechaCreacion) +
@@ -38,9 +56,13 @@ function vistaPreviaPost(post) {
 }
 
 function mostrarCategoria(idCat, nombre) {
+  restaurarTitulo();
+
   $("#listaPosts")
     .empty()
-    .append($('<h1 class="mb-5">').text("Artículos de la categoría " + nombre));
+    .append($('<h2 class="mb-4">').text("Artículos de la categoría " + nombre));
+
+  $("#listaPosts")[0].scrollIntoView({ behavior: "smooth" });
 
   $.ajax({
     method: "POST",
@@ -49,21 +71,25 @@ function mostrarCategoria(idCat, nombre) {
       orden: "listarCategoria",
       idCategoria: idCat,
     },
-  }).done(function (respuesta) {
-    if (respuesta.length === 0) {
-      $("#listaPosts").append(
-        $("<p>").text("No hay posts de la categoría " + nombre),
-      );
-    }
+  })
+    .done(function (respuesta) {
+      if (respuesta.length === 0) {
+        $("#listaPosts").append(
+          $('<p class="text-muted">').text(
+            "Todavía no hay artículos en esta categoría.",
+          ),
+        );
+      }
 
-    for (const post of respuesta) {
-      $("#listaPosts").append(vistaPreviaPost(post));
-    }
+      for (const post of respuesta) {
+        $("#listaPosts").append(vistaPreviaPost(post));
+      }
 
-    $("#listaPosts").append(
-      '<div class="d-flex justify-content-end mb-4"><a class="btn btn-primary text-uppercase" href="#!">Posts antiguos →</a></div>',
-    );
-  });
+      $("#listaPosts").append(botonVolver());
+    })
+    .fail(function (xhr) {
+      mostrarAviso("error", mensajeError(xhr));
+    });
 }
 
 function rehacerMenu() {

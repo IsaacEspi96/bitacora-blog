@@ -1,122 +1,167 @@
 <style>
-    .mostrarPost {
-        cursor: pointer;
+    .articulo img,
+    .articulo iframe {
+        max-width: 100%;
+        height: auto;
     }
 
-    .mostrarPost:hover {
-        color: blue;
-        text-decoration: underline;
+    .articulo .ql-align-center {
+        text-align: center;
+    }
+
+    .articulo .ql-align-right {
+        text-align: right;
+    }
+
+    .articulo .ql-align-justify {
+        text-align: justify;
+    }
+
+    .articulo .ql-size-small {
+        font-size: 0.75em;
+    }
+
+    .articulo .ql-size-large {
+        font-size: 1.5em;
+    }
+
+    .articulo .ql-size-huge {
+        font-size: 2.5em;
     }
 </style>
 
-<!-- Main Content-->
 <div class="container px-4 px-lg-5">
     <div class="row gx-4 gx-lg-5 justify-content-center">
-        <div id="listaPosts" class="col-md-10 col-lg-8 col-xl-7">
+        <div id="listaPosts" class="col-md-10 col-lg-8 col-xl-7" aria-live="polite">
         </div>
     </div>
 </div>
 
 <script>
-    $(document).ready(function() {
+    $(function() {
+        const tamanoBloque = 5;
+        let bloqueActual = 1;
 
-        // 1. Llamamos a repaginar para colocar los primeros cinco posts
-        repaginar(1, 5);
+        function elementoPagina(bloque, texto, etiqueta, activo, desactivado) {
+            const boton = $('<button type="button" class="page-link">')
+                .text(texto)
+                .attr({
+                    'aria-label': etiqueta,
+                    'data-bloque': bloque
+                })
+                .prop('disabled', desactivado);
 
-        // 2. Funcionalidad del click en cada post, para mostrar cada uno
-        $('#listaPosts').on('click', '.mostrarPost', function() {
+            const item = $('<li class="page-item">').append(boton);
 
-            let id = $(this).data('id');
+            if (activo) {
+                item.addClass('active').attr('aria-current', 'page');
+            }
 
+            if (desactivado) {
+                item.addClass('disabled');
+            }
+
+            return item;
+        }
+
+        function paginadorPosts(actual, total) {
+            if (total <= 1) {
+                return $();
+            }
+
+            const hasta = Math.min(total, Math.max(1, actual - 2) + 4);
+            const desde = Math.max(1, hasta - 4);
+            const lista = $('<ul class="pagination justify-content-end mb-0">');
+
+            lista.append(elementoPagina(1, '«', 'Primera página', false, actual === 1));
+
+            for (let n = desde; n <= hasta; n++) {
+                lista.append(elementoPagina(n, n, 'Página ' + n, n === actual, false));
+            }
+
+            lista.append(elementoPagina(total, '»', 'Última página', false, actual === total));
+
+            return $('<nav class="mb-4" aria-label="Paginación de artículos">').append(lista);
+        }
+
+        function repaginar(numeroBloque, desplazar) {
+            $.ajax({
+                method: "POST",
+                url: "controladores/controladorPosts.php",
+                data: {
+                    'orden': 'listarBloque',
+                    'numeroBloque': numeroBloque,
+                    'tamanoBloque': tamanoBloque
+                }
+            }).done(function(respuesta) {
+                bloqueActual = parseInt(respuesta.numeroBloque, 10) || 1;
+                const totalBloques = parseInt(respuesta.totalBloques, 10) || 1;
+                const lista = $('#listaPosts').empty();
+
+                restaurarTitulo();
+
+                if (respuesta.posts.length === 0) {
+                    lista.append($('<p class="text-muted">').text('Todavía no hay artículos publicados.'));
+                    return;
+                }
+
+                for (const post of respuesta.posts) {
+                    lista.append(vistaPreviaPost(post));
+                }
+
+                lista.append(paginadorPosts(bloqueActual, totalBloques));
+
+                if (desplazar) {
+                    lista[0].scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            }).fail(function(xhr) {
+                mostrarAviso('error', mensajeError(xhr));
+            });
+        }
+
+        function mostrarPost(idPost) {
             $.ajax({
                 method: "POST",
                 url: "controladores/controladorPosts.php",
                 data: {
                     'orden': 'buscarPost',
-                    'idPost': id
+                    'idPost': idPost
                 }
-            }).done(function(respuesta) {
-                $('#listaPosts').empty();
-
+            }).done(function(post) {
                 const cabecera = $('<div class="post-heading">');
-                cabecera.append($('<h1>').text(respuesta.titulo));
-                cabecera.append($('<h2 class="sub-heading">').text(respuesta.subtitulo));
-                cabecera.append($('<div>').html(DOMPurify.sanitize(respuesta.texto)));
-                cabecera.append($('<p class="meta">').text('Creado por ' + respuesta.nombreCompleto + ' el ' + respuesta.fechaCreacion));
+                cabecera.append($('<h1>').text(post.titulo));
+                cabecera.append($('<h2 class="subheading">').text(post.subtitulo));
+                cabecera.append($('<span class="meta">').text('Creado por ' + post.nombreCompleto + ' el ' + post.fechaCreacion));
                 $('#tituloPost').empty().append(cabecera);
 
-                let boton = '<div onClick= "repaginar(1,5)" class="d-flex justify-content-end mb-4"><a class="btn btn-primary text-uppercase" href="#!">Otros Posts →</a></div>';
+                $('#listaPosts').empty()
+                    .append($('<article class="articulo mb-5">').html(DOMPurify.sanitize(post.texto)))
+                    .append(botonVolver());
 
-                $('#listaPosts').append(boton);
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            }).fail(function(xhr) {
+                mostrarAviso('error', mensajeError(xhr));
+            });
+        }
 
-            }); // Fin ajax
+        $('#listaPosts').on('click', '.mostrarPost', function(evento) {
+            evento.preventDefault();
+            mostrarPost($(this).data('id'));
+        });
 
-        }); // Fin click mostrarPost
+        $('#listaPosts').on('click', '[data-bloque]', function() {
+            repaginar(parseInt($(this).attr('data-bloque'), 10), true);
+        });
 
-    }); // Fin document.ready
+        $('#listaPosts').on('click', '.volverListado', function() {
+            repaginar(bloqueActual, true);
+        });
 
-    // Función para rehacer los posts en cada paginación
-    function repaginar(numeroBloque, tamanoBloque) {
-
-        $('#listaPosts').empty();
-
-        $.ajax({
-            method: "POST",
-            url: "controladores/controladorPosts.php",
-            data: {
-                'orden': 'listarBloque',
-                'numeroBloque': numeroBloque,
-                'tamanoBloque': tamanoBloque
-            }
-        }).done(function(respuesta) {
-            const parametros = respuesta;
-
-            for (const post of respuesta.posts) {
-                $('#listaPosts').append(vistaPreviaPost(post));
-            }
-
-            // Creamos el paginador.
-            // Si tenemos 7 o menos bloques, los creamos sin más. Si tenemos más bloques, tenemos que reducir el paginador para que se muestren menos.
-            if (parametros.numeroBloque <= 4) {
-                let paginador = '<div class="d-flex justify-content-end mb-4">';
-
-                for (let n = 1; n <= 5; n++) {
-
-                    if (n == parametros.numeroBloque) {
-                        paginador += '<span class="btn btn-secondary text-uppercase mx-1">' + n + '</span>';
-                    } else {
-                        paginador += '<span class="paginador btn btn-primary text-uppercase mx-1" onClick="repaginar(' + n + ', ' + parametros.tamanoBloque + ')">' + n + '</span>';
-                    }
-
-                }
-                if (parametros.totalBloques >= 5) {
-                    paginador += '<span class="btn btn-primary mx-1" onClick="repaginar(' + parametros.totalBloques + ', ' + parametros.tamanoBloque + ')">&#9655</span>';
-                }
-                paginador += '</div>';
-
-                $('#listaPosts').append(paginador);
-            } else {
-                let paginador = '<div class="d-flex justify-content-end mb-4">';
-                paginador += '<span class="btn btn-primary mx-1" onClick="repaginar(1, ' + parametros.tamanoBloque + ')">&#9665;</span>';
-                paginador += '<span class="paginador btn btn-primary text-uppercase mx-1" onClick="repaginar(' + (parametros.numeroBloque - 3) + ', ' + parametros.tamanoBloque + ')">' + (parametros.numeroBloque - 3) + '</span>';
-                paginador += '<span class="paginador btn btn-primary text-uppercase mx-1" onClick="repaginar(' + (parametros.numeroBloque - 2) + ', ' + parametros.tamanoBloque + ')">' + (parametros.numeroBloque - 2) + '</span>';
-                paginador += '<span class="paginador btn btn-primary text-uppercase mx-1" onClick="repaginar(' + (parametros.numeroBloque - 1) + ', ' + parametros.tamanoBloque + ')">' + (parametros.numeroBloque - 1) + '</span>';
-                paginador += '<span class="paginador btn btn-secondary text-uppercase mx-1">' + (parametros.numeroBloque) + '</span>';
-                if ((parametros.numeroBloque + 1) <= parametros.totalBloques) {
-                    paginador += '<span class="paginador btn btn-primary text-uppercase mx-1" onClick="repaginar(' + (parametros.numeroBloque + 1) + ', ' + parametros.tamanoBloque + ')">' + (parametros.numeroBloque + 1) + '</span>';
-                }
-                if ((parametros.numeroBloque + 2) <= parametros.totalBloques) {
-                    paginador += '<span class="paginador btn btn-primary text-uppercase mx-1" onClick="repaginar(' + (parametros.numeroBloque + 2) + ', ' + parametros.tamanoBloque + ')">' + (parametros.numeroBloque + 2) + '</span>';
-                }
-                if ((parametros.numeroBloque + 3) <= parametros.totalBloques) {
-                    paginador += '<span class="paginador btn btn-primary text-uppercase mx-1" onClick="repaginar(' + (parametros.numeroBloque + 3) + ', ' + parametros.tamanoBloque + ')">' + (parametros.numeroBloque + 3) + '</span>';
-                }
-                paginador += '</div>';
-
-                $('#listaPosts').append(paginador);
-            }
-
-        }); // Fin ajax
-
-    } // Fin repaginar()
+        repaginar(1, false);
+    });
 </script>
