@@ -33,6 +33,9 @@
                         <button id="recuperacion" name="recuperacion" type="button" class="btn btn-link" data-bs-toggle="modal" data-bs-target="#modalRecuperacion">¿Olvidó su contraseña?</button>
                     </div>
                 </form>
+                <p class="text-center mb-0 mt-3">¿No tiene cuenta?
+                    <button type="button" class="btn btn-link p-0 align-baseline" data-bs-toggle="modal" data-bs-target="#modalRegistro">Regístrese</button>
+                </p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="botFormLoginCancelar">Cerrar</button>
@@ -61,6 +64,57 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="botFormRecuperacionCancelar">Cerrar</button>
                 <button type="submit" form="recuperacionForm" class="btn btn-primary" id="botFormRecuperacionAceptar">Enviar código</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalRegistro" tabindex="-1" aria-labelledby="registroModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="registroModalLabel">Crear una cuenta</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <form id="registroForm" novalidate>
+                    <div class="form-floating mb-2">
+                        <input class="form-control" id="regNombre" type="text" maxlength="20" autocomplete="given-name" placeholder="Nombre" />
+                        <label for="regNombre">Nombre:</label>
+                    </div>
+                    <div class="form-floating mb-2">
+                        <input class="form-control" id="regApellido1" type="text" maxlength="20" autocomplete="family-name" placeholder="Primer apellido" />
+                        <label for="regApellido1">Primer apellido (opcional):</label>
+                    </div>
+                    <div class="form-floating mb-2">
+                        <input class="form-control" id="regApellido2" type="text" maxlength="20" autocomplete="off" placeholder="Segundo apellido" />
+                        <label for="regApellido2">Segundo apellido (opcional):</label>
+                    </div>
+                    <div class="form-floating mb-2">
+                        <input class="form-control" id="regUsername" type="text" maxlength="20" autocomplete="username" placeholder="Usuario" />
+                        <label for="regUsername">Usuario:</label>
+                    </div>
+                    <div class="form-floating mb-2">
+                        <input class="form-control" id="regEmail" type="email" maxlength="100" autocomplete="email" placeholder="Correo electrónico" />
+                        <label for="regEmail">Correo electrónico:</label>
+                    </div>
+                    <div class="form-floating mb-2">
+                        <input class="form-control" id="regPassword1" type="password" autocomplete="new-password" placeholder="Contraseña" />
+                        <label for="regPassword1">Contraseña:</label>
+                    </div>
+                    <div class="form-floating">
+                        <input class="form-control" id="regPassword2" type="password" autocomplete="new-password" placeholder="Repita la contraseña" />
+                        <label for="regPassword2">Repita la contraseña:</label>
+                    </div>
+                    <div class="form-text">Al menos ocho caracteres, con mayúsculas, minúsculas, un número y un carácter especial, y sin espacios.</div>
+                    <div class="visually-hidden" aria-hidden="true">
+                        <input id="campoTrampa" type="text" tabindex="-1" autocomplete="off" />
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="botFormRegistroCancelar">Cerrar</button>
+                <button type="submit" form="registroForm" class="btn btn-primary" id="botFormRegistroAceptar">Crear cuenta</button>
             </div>
         </div>
     </div>
@@ -164,6 +218,51 @@
         modalRecuperacion.addEventListener('hidden.bs.modal', function() {
             $('#email').val('');
         });
+
+        const modalRegistro = document.getElementById('modalRegistro');
+
+        if (modalRegistro !== null) {
+            $('#registroForm').on('submit', function(evento) {
+                evento.preventDefault();
+
+                if ($('#regPassword1').val() !== $('#regPassword2').val()) {
+                    mostrarAviso('error', 'Las contraseñas no coinciden.');
+                    return;
+                }
+
+                const boton = $('#botFormRegistroAceptar').prop('disabled', true);
+
+                $.ajax({
+                    method: "POST",
+                    url: "controladores/controladorUsuario.php",
+                    data: {
+                        'orden': 'registrar',
+                        'username': $('#regUsername').val(),
+                        'nombreUsuario': $('#regNombre').val(),
+                        'apellido1': $('#regApellido1').val(),
+                        'apellido2': $('#regApellido2').val(),
+                        'email': $('#regEmail').val(),
+                        'password1': $('#regPassword1').val(),
+                        'password2': $('#regPassword2').val(),
+                        'campoTrampa': $('#campoTrampa').val()
+                    }
+                }).done(function(respuesta) {
+                    window.location.href = respuesta.destinoSalto;
+                }).fail(function(xhr) {
+                    mostrarAviso('error', mensajeError(xhr));
+                    boton.prop('disabled', false);
+                });
+            });
+
+            modalRegistro.addEventListener('shown.bs.modal', function() {
+                $('#regNombre').trigger('focus');
+            });
+
+            modalRegistro.addEventListener('hidden.bs.modal', function() {
+                $('#regPassword1, #regPassword2').val('');
+                $('#botFormRegistroAceptar').prop('disabled', false);
+            });
+        }
 
         $.ajax({
             method: "POST",

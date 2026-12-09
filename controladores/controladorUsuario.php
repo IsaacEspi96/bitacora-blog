@@ -184,6 +184,80 @@ switch ($_POST['orden'] ?? '') {
 
         responder(['exito' => 'La contraseña se ha cambiado correctamente.']);
 
+    case 'registrar':
+
+        if (usuarioConectado()) {
+            responderError('Ya tiene una sesión iniciada.');
+        }
+
+        if (($_POST['campoTrampa'] ?? '') !== '') {
+            usleep(400000);
+            responderError('No se pudo completar el registro.');
+        }
+
+        $campos = [];
+
+        foreach (['username', 'nombreUsuario', 'apellido1', 'apellido2', 'email'] as $clave) {
+            $valor = $_POST[$clave] ?? '';
+
+            if (!is_string($valor)) {
+                responderError('Los datos del formulario no son válidos.');
+            }
+
+            $campos[$clave] = trim($valor);
+        }
+
+        $password = $_POST['password1'] ?? '';
+        $password2 = $_POST['password2'] ?? '';
+
+        if (!is_string($password) || !is_string($password2)) {
+            responderError('Los datos del formulario no son válidos.');
+        }
+
+        if (preg_match('/^[A-Za-z0-9._-]{3,20}$/D', $campos['username']) !== 1) {
+            responderError('El usuario debe tener entre 3 y 20 caracteres: letras, números, punto, guion o guion bajo.');
+        }
+
+        if ($campos['nombreUsuario'] === '' || mb_strlen($campos['nombreUsuario']) > 20) {
+            responderError('El nombre es obligatorio y no puede superar los 20 caracteres.');
+        }
+
+        if (mb_strlen($campos['apellido1']) > 20 || mb_strlen($campos['apellido2']) > 20) {
+            responderError('Cada apellido no puede superar los 20 caracteres.');
+        }
+
+        if (!filter_var($campos['email'], FILTER_VALIDATE_EMAIL) || mb_strlen($campos['email']) > 100) {
+            responderError('Introduzca un correo electrónico válido.');
+        }
+
+        if ($password !== $password2) {
+            responderError('Las contraseñas no coinciden.');
+        }
+
+        if (!passwordValida($password)) {
+            responderError(mensajePasswordInvalida());
+        }
+
+        $usuario = new Usuario(null, $campos['username'], $password, $campos['nombreUsuario'], $campos['apellido1'], $campos['apellido2'], $campos['email'], null, null, null, 3);
+
+        if ($usuario->existeUsername()) {
+            responderError('Ese usuario ya está en uso.', 409);
+        }
+
+        if ($usuario->existeEmail()) {
+            responderError('Ese correo electrónico ya está registrado.', 409);
+        }
+
+        $usuario->insertar();
+
+        iniciarSesion($usuario->buscar());
+        $usuario->setUltimoAcceso();
+
+        responder([
+            'exito' => 'Su cuenta se ha creado correctamente.',
+            'destinoSalto' => $_ENV['urlBase']
+        ], 201);
+
     default:
         responderError('Orden no válida.');
 }
