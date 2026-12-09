@@ -14,7 +14,7 @@ $opciones = [
     <div class="sidebar-brand">
         <a href="index.php" class="brand-link">
             <i class="bi bi-journal-richtext brand-image opacity-75 fs-4" aria-hidden="true"></i>
-            <span class="brand-text fw-light">Bitácora</span>
+            <span class="brand-text fw-light">Panel de Control</span>
         </a>
     </div>
 
