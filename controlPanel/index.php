@@ -18,7 +18,7 @@ if (!usuarioConectado() || rolActual() === 3) {
   <title>Panel de Control - Bitácora</title>
   <script src="js/jquery-4.0.0.min.js"></script>
   <script src="js/panel.js"></script>
-  <!-- Cargas de Tabulator -->
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
   <link
     href="https://unpkg.com/tabulator-tables@6.5.0/dist/css/tabulator_bootstrap5.min.css"
     rel="stylesheet">
