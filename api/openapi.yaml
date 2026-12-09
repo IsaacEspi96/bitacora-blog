@@ -1,42 +1,399 @@
 openapi: 3.0.3
 info:
   title: API de Bitácora
-  decription: API para leer y escribir posts en Bitácora.
   version: 1.0.0
+  description: |
+    API REST de Bitácora para consultar y gestionar los artículos del blog.
+
+    - La lectura (listar posts, ver un post, listar categorías) es pública y solo devuelve posts publicados.
+    - La escritura (crear, editar y borrar) requiere HTTP Basic con el usuario y la contraseña de Bitácora. Pueden escribir los administradores y los editores. Un editor solo modifica sus propios posts; un administrador, cualquiera.
+    - Todas las respuestas son JSON en UTF-8, salvo las 204, que no llevan cuerpo.
+    - La API no usa sesiones ni cookies.
+    - El campo `texto` es HTML. La API lo guarda y lo devuelve tal cual, así que quien lo muestre debe sanearlo antes.
+    - HTTP Basic envía la contraseña sin cifrar: fuera de un entorno local, sirve la API solo por HTTPS.
+  license:
+    name: MIT
 servers:
   - url: http://localhost/Bitacora/api
+    description: Entorno local (Laragon)
+tags:
+  - name: Posts
+    description: Artículos del blog
+  - name: Categorías
+    description: Categorías de los artículos
 paths:
+  /:
+    get:
+      summary: Información de la API
+      operationId: infoApi
+      responses:
+        '200':
+          description: Nombre, versión y recursos disponibles
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
   /posts:
     get:
-      summary: Obtener lista de posts.
-      description: Devuelve una lista con todos los posts del blog.
+      tags: [Posts]
+      summary: Listar los posts publicados
+      description: Devuelve los posts publicados, del más reciente al más antiguo, sin el campo `texto`.
+      operationId: listarPosts
+      parameters:
+        - name: pagina
+          in: query
+          description: Número de página
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100000
+            default: 1
+        - name: tamano
+          in: query
+          description: Posts por página
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+        - name: categoria
+          in: query
+          description: Identificador de la categoría por la que filtrar
+          schema:
+            type: integer
+            minimum: 1
       responses:
-        'error':
-          description: Descripción para el usuario del error que se ha producido.
-          content: string
-        'error_tecnico':
-          description: Detalles técnicos del error que se ha producido.
-          content: string
         '200':
-          description: Devuelve una lista con todos los posts del blog.
+          description: Página de posts
           content:
-            aplication/json:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListadoPosts'
+        '400':
+          $ref: '#/components/responses/PeticionIncorrecta'
+        '500':
+          $ref: '#/components/responses/ErrorServidor'
+    post:
+      tags: [Posts]
+      summary: Crear un post
+      description: El autor es siempre el usuario autenticado; si el cuerpo trae `idUsuario`, se ignora.
+      operationId: crearPost
+      security:
+        - basicAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevoPost'
+            example:
+              titulo: Mi primer post
+              subtitulo: Creado desde la API
+              texto: <p>Hola desde la API</p>
+              idCategoria: 1
+              publicado: true
+      responses:
+        '201':
+          description: Post creado
+          headers:
+            Location:
+              description: Dirección del post creado
+              schema:
+                type: string
+                example: /Bitacora/api/posts/12
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          $ref: '#/components/responses/PeticionIncorrecta'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/Prohibido'
+        '413':
+          $ref: '#/components/responses/CuerpoGrande'
+        '415':
+          $ref: '#/components/responses/TipoNoSoportado'
+        '500':
+          $ref: '#/components/responses/ErrorServidor'
+  /posts/{idPost}:
+    parameters:
+      - name: idPost
+        in: path
+        required: true
+        description: Identificador del post
+        schema:
+          type: integer
+          minimum: 1
+    get:
+      tags: [Posts]
+      summary: Ver un post publicado
+      operationId: verPost
+      responses:
+        '200':
+          description: El post, con su texto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          $ref: '#/components/responses/PeticionIncorrecta'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '500':
+          $ref: '#/components/responses/ErrorServidor'
+    put:
+      tags: [Posts]
+      summary: Editar un post
+      description: Edición parcial. Solo se modifican los campos enviados; el resto conserva su valor. No se puede cambiar el autor.
+      operationId: editarPost
+      security:
+        - basicAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EdicionPost'
+            example:
+              titulo: Título nuevo
+              publicado: true
+      responses:
+        '200':
+          description: Post actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          $ref: '#/components/responses/PeticionIncorrecta'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/Prohibido'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '413':
+          $ref: '#/components/responses/CuerpoGrande'
+        '415':
+          $ref: '#/components/responses/TipoNoSoportado'
+        '500':
+          $ref: '#/components/responses/ErrorServidor'
+    delete:
+      tags: [Posts]
+      summary: Borrar un post
+      operationId: borrarPost
+      security:
+        - basicAuth: []
+      responses:
+        '204':
+          description: Post borrado, sin cuerpo
+        '400':
+          $ref: '#/components/responses/PeticionIncorrecta'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/Prohibido'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '500':
+          $ref: '#/components/responses/ErrorServidor'
+  /categorias:
+    get:
+      tags: [Categorías]
+      summary: Listar las categorías
+      operationId: listarCategorias
+      responses:
+        '200':
+          description: Lista de categorías
+          content:
+            application/json:
               schema:
                 type: array
                 items:
-                idPost: int
-                idCategoria: int
-                titulo: string
-                subtitulo: string
-                texto: string
-                imagenFondo:
-                  type: string
-                  example: http://imagenes.com/mi_imagen.jpg
-                fechaCreacion:
-                  type: date-time
-                  example: 2026/10/31
-                publicado: bool
-        '401':
-          description: Usuario no autentificado.
-
-  /categorias:
+                  $ref: '#/components/schemas/Categoria'
+        '500':
+          $ref: '#/components/responses/ErrorServidor'
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: Usuario y contraseña de Bitácora. Requiere rol administrador o editor.
+  schemas:
+    Categoria:
+      type: object
+      properties:
+        idCategoria:
+          type: integer
+          example: 1
+        nombreCategoria:
+          type: string
+          example: Tecnología
+    PostResumen:
+      type: object
+      properties:
+        idPost:
+          type: integer
+          example: 12
+        titulo:
+          type: string
+          maxLength: 200
+          example: Mi primer post
+        subtitulo:
+          type: string
+          maxLength: 200
+          example: Creado desde la API
+        imagenFondo:
+          type: string
+          maxLength: 5000
+          description: Dirección de la imagen de cabecera
+        fechaCreacion:
+          type: string
+          format: date
+          example: '2026-12-09'
+        publicado:
+          type: boolean
+        idCategoria:
+          type: integer
+          example: 1
+        nombreCategoria:
+          type: string
+          example: Tecnología
+        autor:
+          type: string
+          example: Ana García
+    Post:
+      allOf:
+        - $ref: '#/components/schemas/PostResumen'
+        - type: object
+          properties:
+            texto:
+              type: string
+              description: Contenido en HTML, tal como se guardó. Hay que sanearlo antes de mostrarlo.
+              example: <p>Hola desde la API</p>
+    ListadoPosts:
+      type: object
+      properties:
+        posts:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostResumen'
+        pagina:
+          type: integer
+          example: 1
+        tamano:
+          type: integer
+          example: 10
+        totalPosts:
+          type: integer
+          example: 23
+        totalPaginas:
+          type: integer
+          example: 3
+    NuevoPost:
+      type: object
+      required: [titulo, texto, idCategoria]
+      properties:
+        titulo:
+          type: string
+          maxLength: 200
+        subtitulo:
+          type: string
+          maxLength: 200
+        texto:
+          type: string
+          description: HTML. No puede quedar vacío, salvo que incluya una imagen.
+        imagenFondo:
+          type: string
+          maxLength: 5000
+        fechaCreacion:
+          type: string
+          format: date
+          description: Formato AAAA-MM-DD. Si se omite, se usa la fecha actual.
+        idCategoria:
+          type: integer
+          minimum: 1
+        publicado:
+          type: boolean
+          default: false
+    EdicionPost:
+      type: object
+      description: Cualquier subconjunto de los campos de un post nuevo.
+      minProperties: 1
+      properties:
+        titulo:
+          type: string
+          maxLength: 200
+        subtitulo:
+          type: string
+          maxLength: 200
+        texto:
+          type: string
+        imagenFondo:
+          type: string
+          maxLength: 5000
+        fechaCreacion:
+          type: string
+          format: date
+        idCategoria:
+          type: integer
+          minimum: 1
+        publicado:
+          type: boolean
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: El post no existe.
+  responses:
+    PeticionIncorrecta:
+      description: Parámetros o datos no válidos
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NoAutenticado:
+      description: Faltan las credenciales o son incorrectas
+      headers:
+        WWW-Authenticate:
+          schema:
+            type: string
+            example: Basic realm="API de Bitácora", charset="UTF-8"
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Prohibido:
+      description: El usuario no tiene permiso (es lector, o el post es de otro usuario y no es administrador)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NoEncontrado:
+      description: El recurso no existe
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    CuerpoGrande:
+      description: El cuerpo supera los 5 MB
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TipoNoSoportado:
+      description: Falta la cabecera Content-Type con application/json
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ErrorServidor:
+      description: Error inesperado del servidor
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

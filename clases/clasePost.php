@@ -101,17 +101,22 @@ class Post
         ]);
     }
 
-    public function listarBloque($numeroBloque, $tamanoBloque)
+    public function listarBloque($numeroBloque, $tamanoBloque, $idCategoria = null)
     {
         $limite = (int) $tamanoBloque;
         $desplazamiento = $limite * ((int) $numeroBloque - 1);
+        $filtro = $idCategoria === null ? '' : ' AND p.idCategoria = :idCategoria';
+        $parametros = $idCategoria === null ? [] : [':idCategoria' => $idCategoria];
 
-        return consultarBD("SELECT " . self::RESUMEN . ", " . self::AUTOR . " " . self::ORIGEN . " WHERE p.publicado = 1 " . self::ORDEN . " LIMIT " . $limite . " OFFSET " . $desplazamiento);
+        return consultarBD("SELECT " . self::RESUMEN . ", " . self::AUTOR . " " . self::ORIGEN . " WHERE p.publicado = 1" . $filtro . " " . self::ORDEN . " LIMIT " . $limite . " OFFSET " . $desplazamiento, $parametros);
     }
 
-    public function contar()
+    public function contar($idCategoria = null)
     {
-        $filas = consultarBD("SELECT COUNT(*) AS total FROM posts WHERE publicado = 1");
+        $filtro = $idCategoria === null ? '' : ' AND idCategoria = :idCategoria';
+        $parametros = $idCategoria === null ? [] : [':idCategoria' => $idCategoria];
+
+        $filas = consultarBD("SELECT COUNT(*) AS total FROM posts WHERE publicado = 1" . $filtro, $parametros);
 
         return (int) $filas[0]['total'];
     }

@@ -20,7 +20,7 @@ function opcionesCookie($expira)
     ];
 }
 
-if (session_status() === PHP_SESSION_NONE) {
+if (!defined('API_SIN_SESION') && session_status() === PHP_SESSION_NONE) {
     session_name('bitacora_sid');
     session_set_cookie_params([
         'lifetime' => 0,

@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../includes/api.php';
 require_once __DIR__ . '/../../clases/clasePost.php';
 require_once __DIR__ . '/../../clases/claseCategoria.php';
+require_once __DIR__ . '/../../includes/validacionPost.php';
 
 exigirRol([1, 2]);
 
@@ -52,56 +53,20 @@ switch ($_POST['orden'] ?? '') {
         responder($categoria->listar());
 
     case 'guardarPost':
-        $titulo = trim($_POST['titulo'] ?? '');
-        $subtitulo = trim($_POST['subtitulo'] ?? '');
-        $texto = trim($_POST['texto'] ?? '');
-        $imagenFondo = trim($_POST['imagenFondo'] ?? '');
-        $idCategoria = enteroPositivo($_POST['idCategoria'] ?? null);
+        $entrada = $_POST;
+        $entrada['publicado'] = isset($_POST['publicado']);
+        $datos = datosPostValidados($entrada);
 
-        if ($titulo === '' || mb_strlen($titulo) > 200) {
-            responderError('El título es obligatorio y no puede superar los 200 caracteres.');
-        }
+        $idPost = enteroPositivo($_POST['idPost'] ?? null);
 
-        if (mb_strlen($subtitulo) > 200) {
-            responderError('El subtítulo no puede superar los 200 caracteres.');
-        }
-
-        if (trim(strip_tags($texto)) === '' && stripos($texto, '<img') === false) {
-            responderError('El texto del post no puede estar vacío.');
-        }
-
-        if (mb_strlen($imagenFondo) > 5000) {
-            responderError('La dirección de la imagen de fondo es demasiado larga.');
-        }
-
-        $categoria = new Categoria($idCategoria);
-        if ($idCategoria === null || $categoria->buscar() === null) {
-            responderError('Seleccione una categoría válida.');
-        }
-
-        $fecha = $_POST['fechaCreacion'] ?? '';
-        $fechaValida = DateTime::createFromFormat('Y-m-d', $fecha);
-        if (!$fechaValida || $fechaValida->format('Y-m-d') !== $fecha) {
-            $fecha = null;
-        }
-
-        $post = new Post(enteroPositivo($_POST['idPost'] ?? null));
-        $post->idCategoria = $idCategoria;
-        $post->titulo = $titulo;
-        $post->subtitulo = $subtitulo;
-        $post->texto = $texto;
-        $post->imagenFondo = $imagenFondo;
-        $post->fechaCreacion = $fecha;
-        $post->publicado = isset($_POST['publicado']) ? 1 : 0;
-
-        if ($post->idPost === null) {
-            $post->idUsuario = idUsuarioActual();
+        if ($idPost === null) {
+            $post = postDesdeDatos(null, $datos, idUsuarioActual());
             $post->insertar();
 
             responder(['exito' => 'El post se creó correctamente.', 'idPost' => $post->idPost], 201);
         }
 
-        $existente = $post->buscar();
+        $existente = (new Post($idPost))->buscar();
         if ($existente === null) {
             responderError('El post no existe.', 404);
         }
@@ -110,8 +75,8 @@ switch ($_POST['orden'] ?? '') {
             responderError('No tienes permiso para editar este post.', 403);
         }
 
-        $post->fechaCreacion = $fecha ?? $existente['fechaCreacion'];
-        $post->editar();
+        $datos['fechaCreacion'] = $datos['fechaCreacion'] ?? $existente['fechaCreacion'];
+        postDesdeDatos($idPost, $datos)->editar();
 
         responder(['exito' => 'El post se editó correctamente.']);
 
