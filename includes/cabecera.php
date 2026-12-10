@@ -140,7 +140,7 @@
             <div class="col-md-10 col-lg-8 col-xl-7">
                 <div id="tituloPost" class="site-heading">
                     <h1><?= htmlspecialchars($tituloCabecera ?? 'Bitácora', ENT_QUOTES, 'UTF-8') ?></h1>
-                    <span class="subheading"><?= htmlspecialchars($subtituloCabecera ?? 'Notas sobre desarrollo web', ENT_QUOTES, 'UTF-8') ?></span>
+                    <span class="subheading"><?= htmlspecialchars($subtituloCabecera ?? 'Cuaderno de a bordo para curiosos.', ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
             </div>
         </div>

@@ -6,14 +6,10 @@ Bitácora es un blog con panel de administración, hecho con PHP y MySQL. Los vi
 
 ![Portada con el listado de artículos](docs/screenshots/portada.png)
 ![Artículo abierto](docs/screenshots/articulo.png)
-![Acceso de usuarios](docs/screenshots/acceso.png)
-![Registro de nuevos usuarios](docs/screenshots/registro.png)
 ![Tu cuenta](docs/screenshots/cuenta.png)
-![Panel de control: artículos](docs/screenshots/panelArticulos.png)
 ![Panel de control: editor de artículos](docs/screenshots/panelEditor.png)
 ![Panel de control: archivos](docs/screenshots/panelArchivos.png)
 ![Panel de control: usuarios](docs/screenshots/panelUsuarios.png)
-![Panel de control en modo oscuro](docs/screenshots/panelOscuro.png)
 
 ## Usuarios de demostración
 
@@ -103,26 +99,16 @@ Los textos de los artículos se guardan tal como se escriben y se escapan o se s
 - Permisos por rol y por propietario comprobados en el servidor en todas las operaciones, también en la API.
 - Los archivos subidos se guardan fuera del alcance directo de la web (`uploads/` bloqueada con `.htaccess`), con un nombre cifrado, y se sirven solo mediante un descargador (`download/downloader.php`) que exige sesión y permisos. El tipo de archivo se comprueba por su contenido real, no por su extensión.
 - Los avatares se vuelven a generar con GD: se descartan los metadatos, como la ubicación, y cualquier contenido escondido en la imagen. Se guardan con un nombre aleatorio en una carpeta que solo sirve archivos `.jpg` y no ejecuta PHP.
-- Registro público con un campo trampa para bots sencillos y un interruptor en la configuración (`registroAbierto`) para cerrarlo.
+- Registro público con un campo trampa para bots sencillos.
 - La API no usa sesiones ni cookies, limita el tamaño del cuerpo de las peticiones a 5 MB y exige `Content-Type: application/json` al escribir.
 - Los errores técnicos no se muestran al usuario: se registran en el log de PHP y el cliente recibe un mensaje genérico.
 - Las credenciales y los datos del servidor se guardan en un archivo `.env` fuera de la carpeta pública, que no se sube al repositorio.
-
-## Limitaciones conocidas
-
-- La protección frente a ataques de fuerza bruta se limita a la pausa tras cada fallo. No hay bloqueo por número de intentos ni por IP.
-- El registro no pide confirmar el correo electrónico ni resolver un CAPTCHA. Para un uso real habría que añadir ambos y limitar los registros por IP, o cerrar el registro con `registroAbierto`.
-- No hay tokens CSRF: la protección se apoya en las cookies `SameSite=Lax`.
-- La autenticación HTTP Basic de la API envía la contraseña sin cifrar. Fuera de un entorno local, la API debe servirse **solo por HTTPS**. Un sistema de tokens sería más adecuado en producción.
-- El texto de los artículos es HTML que la API guarda y devuelve tal cual. Quien lo muestre en otra aplicación debe sanearlo antes.
-- Los vídeos incrustados con `<iframe>` no se muestran en los artículos, porque DOMPurify los elimina por seguridad.
-- La web necesita conexión a internet, porque Bootstrap, las fuentes, los iconos y el resto de librerías se cargan desde CDN.
 
 ## Configuración
 
 1. Instalar un entorno de desarrollo local compatible con PHP 8 que incluya Apache y MySQL 8 o superior, como Laragon o XAMPP. Apache debe tener activo `mod_rewrite` y permitir los archivos `.htaccess` (`AllowOverride All`), que usan la API, la carpeta de archivos subidos y la de avatares.
 2. Comprobar que PHP tiene activas las extensiones `pdo_mysql`, `mbstring`, `fileinfo`, `openssl`, `gd` y `exif`. Esta última sirve para respetar la orientación de las fotos de móvil al subir un avatar.
-3. Crear una base de datos llamada `bitacora` e importar uno de los dos scripts desde cualquier gestor, como phpMyAdmin:
+3. Importar uno de los dos scripts SQL desde cualquier gestor, como phpMyAdmin:
    - `sql/bitacora.sql`: base de demostración, con 15 categorías y 45 artículos de ejemplo (tres de ellos en borrador). **Borra y vuelve a crear las tablas**, por lo que se puede reimportar para volver al estado inicial.
    - `sql/schema.sql`: la misma estructura sin datos, con solo los tres usuarios de prueba y sin categorías ni artículos, para empezar desde cero.
 4. Asegurarse de tener Composer instalado. Desde la carpeta del entorno local, ejecutar `composer require vlucas/phpdotenv phpmailer/phpmailer` para instalar las dependencias necesarias.
@@ -132,10 +118,6 @@ Los textos de los artículos se guardan tal como se escriben y se escapan o se s
 8. Acceder a Bitácora desde el entorno local (por ejemplo, `http://localhost/Bitacora`) e iniciar sesión con uno de los usuarios de demostración.
 
 La recuperación de contraseña necesita un servidor SMTP real. Sin él, el resto de la aplicación funciona, pero el correo con el enlace no se envía.
-
-## Probar con varios usuarios
-
-Para probar los distintos roles a la vez, usar un navegador normal, una ventana de incógnito y otro navegador, con un usuario distinto en cada uno, ya que las ventanas normales del mismo navegador comparten sesión.
 
 ## API
 
@@ -203,6 +185,7 @@ bitacora/
 │   ├── avatar.png
 │   ├── favicon.png
 │   ├── avatares/
+|   ├── screenshots/
 │   └── img/
 ├── clases/
 ├── controladores/
@@ -213,8 +196,6 @@ bitacora/
 │   ├── js/
 │   └── index.php
 ├── css/
-├── docs/
-│   └── screenshots/
 ├── download/
 ├── includes/
 ├── js/
@@ -277,7 +258,6 @@ emailHost=""
 emailPort=""
 emailUsername=""
 emailPassword=""
-registroAbierto="true"
 ```
 
 | Variable | Qué es |
@@ -285,14 +265,11 @@ registroAbierto="true"
 | `bDatosServer`, `bDatos`, `bDatosUser`, `bDatosPass` | Servidor, nombre, usuario y contraseña de la base de datos |
 | `urlBase` | Dirección de la aplicación, sin barra final. Se usa para las redirecciones, la ruta de las cookies y los enlaces de los correos |
 | `emailHost`, `emailPort`, `emailUsername`, `emailPassword` | Servidor SMTP (con STARTTLS, normalmente en el puerto 587) y credenciales para enviar los correos de recuperación. `emailUsername` es también la dirección del remitente |
-| `registroAbierto` | `true` para permitir el registro público. Con cualquier otro valor, o sin la variable, el registro está cerrado |
 
 ## Créditos
 
 - Diseño de la web pública basado en [Clean Blog](https://startbootstrap.com/theme/clean-blog), de Start Bootstrap (licencia MIT).
 - Diseño del panel de control basado en [AdminLTE](https://adminlte.io) 4 (licencia MIT).
-- Imagen de fondo (`assets/img/fondo.jpg`): [indicar autor y licencia o enlace].
-- Icono de la página (`assets/favicon.png`): [indicar autor y licencia o enlace].
 
 ## Datos
 
