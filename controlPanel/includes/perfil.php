@@ -138,6 +138,7 @@
                 }
             }).done(function(respuesta) {
                 $('#imgAvatar').attr('src', respuesta.avatarUrl);
+                $('.avatar-cabecera').attr('src', respuesta.avatarUrl);
                 $('#perfilUsername').text(respuesta.username);
                 $('#perfilRol').text(respuesta.nombreRol);
                 $('#perfilRegistro').text(formatearFecha(respuesta.fechaRegistro));

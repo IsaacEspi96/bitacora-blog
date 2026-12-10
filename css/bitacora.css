@@ -336,3 +336,18 @@ header.masthead .post-heading .meta {
     font-size: 2.25rem;
   }
 }
+
+.avatar-autor {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: middle;
+  margin-right: 0.35rem;
+}
+
+.post-heading .avatar-autor {
+  width: 32px;
+  height: 32px;
+  border: 2px solid #fff;
+}

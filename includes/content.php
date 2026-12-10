@@ -133,7 +133,11 @@
                 const cabecera = $('<div class="post-heading">');
                 cabecera.append($('<h1>').text(post.titulo));
                 cabecera.append($('<h2 class="subheading">').text(post.subtitulo));
-                cabecera.append($('<span class="meta">').text('Creado por ' + post.nombreCompleto + ' el ' + post.fechaCreacion));
+                cabecera.append(
+                    $('<span class="meta">')
+                    .append($('<img class="avatar-autor" alt="" width="32" height="32">').attr('src', post.avatarUrl))
+                    .append(document.createTextNode(' Creado por ' + post.nombreCompleto + ' el ' + post.fechaCreacion))
+                );
                 $('#tituloPost').empty().append(cabecera);
 
                 $('#listaPosts').empty()

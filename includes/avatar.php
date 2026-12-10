@@ -103,3 +103,8 @@ function guardarImagenAvatar($archivo, $idUsuario)
 
     return $nombre;
 }
+
+function tieneAvatarPropio($avatar)
+{
+    return is_string($avatar) && preg_match(AVATAR_PATRON, $avatar) === 1;
+}

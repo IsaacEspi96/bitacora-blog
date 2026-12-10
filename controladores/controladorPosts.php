@@ -1,8 +1,17 @@
 <?php
 require_once __DIR__ . '/../includes/api.php';
 require_once __DIR__ . '/../clases/clasePost.php';
+require_once __DIR__ . '/../includes/avatar.php';
 
-switch($_POST['orden'] ?? ''){
+function postConAvatar(array $fila)
+{
+    $fila['avatarUrl'] = urlAvatar($fila['autorAvatar'] ?? null);
+    unset($fila['autorAvatar']);
+
+    return $fila;
+}
+
+switch ($_POST['orden'] ?? '') {
 
     case 'listarBloque':
         $numeroBloque = max(1, (int) ($_POST['numeroBloque'] ?? 1));
@@ -12,7 +21,7 @@ switch($_POST['orden'] ?? ''){
         $totalPosts = $post->contar();
 
         responder([
-            'posts' => $post->listarBloque($numeroBloque, $tamanoBloque),
+            'posts' => array_map('postConAvatar', $post->listarBloque($numeroBloque, $tamanoBloque)),
             'totalPosts' => $totalPosts,
             'totalBloques' => (int) ceil($totalPosts / $tamanoBloque),
             'tamanoBloque' => $tamanoBloque,
@@ -21,28 +30,28 @@ switch($_POST['orden'] ?? ''){
 
     case 'listarCategoria':
         $idCategoria = enteroPositivo($_POST['idCategoria'] ?? null);
-        if($idCategoria === null){
+        if ($idCategoria === null) {
             responderError('Categoría no válida.');
         }
 
         $post = new Post();
         $post->idCategoria = $idCategoria;
 
-        responder($post->listarPorCategoria());
+        responder(array_map('postConAvatar', $post->listarPorCategoria()));
 
     case 'buscarPost':
         $idPost = enteroPositivo($_POST['idPost'] ?? null);
-        if($idPost === null){
+        if ($idPost === null) {
             responderError('Identificador no válido.');
         }
 
         $post = new Post($idPost);
         $datos = $post->buscarPublicado();
-        if($datos === null){
+        if ($datos === null) {
             responderError('El post no existe.', 404);
         }
 
-        responder($datos);
+        responder(postConAvatar($datos));
 
     default:
         responderError('Orden no válida.');

@@ -47,7 +47,9 @@ function vistaPreviaPost(post) {
     escaparHtml(post.titulo) +
     '</h2><h3 class="post-subtitle">' +
     escaparHtml(post.subtitulo) +
-    '</h3></a><p class="post-meta">Creado por <i>' +
+    '</h3></a><p class="post-meta"><img class="avatar-autor" src="' +
+    escaparHtml(post.avatarUrl) +
+    '" alt="" width="24" height="24"> Creado por <i>' +
     escaparHtml(post.nombreCompleto) +
     "</i> el " +
     escaparHtml(post.fechaCreacion) +
@@ -196,12 +198,6 @@ function desconectarUsuario() {
   });
 }
 
-/*!
- * Comportamiento de la barra de navegación adaptado de Start Bootstrap - Clean Blog v6.0.9
- * (https://startbootstrap.com/theme/clean-blog)
- * Copyright 2013-2023 Start Bootstrap
- * Licensed under MIT (https://github.com/StartBootstrap/startbootstrap-clean-blog/blob/master/LICENSE)
- */
 window.addEventListener("DOMContentLoaded", () => {
   const mainNav = document.getElementById("mainNav");
 

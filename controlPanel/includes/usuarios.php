@@ -53,6 +53,12 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
         <div class="modal-body">
+          <div class="text-center mb-3 d-none" id="bloqueAvatarUsuario">
+            <img id="imgAvatarUsuario" src="" alt="" class="rounded-circle border" width="96" height="96" style="object-fit: cover;">
+            <div>
+              <button type="button" class="btn btn-outline-danger btn-sm mt-2 d-none" id="botQuitarAvatarUsuario">Quitar foto</button>
+            </div>
+          </div>
           <input type="hidden" id="inputUsuarioId" value="">
 
           <div class="row">
@@ -191,7 +197,15 @@
             },
             {
               field: 'username',
-              title: 'Usuario'
+              title: 'Usuario',
+              formatter: function(celda) {
+                const datos = celda.getRow().getData();
+
+                return $('<div class="d-flex align-items-center">')
+                  .append($('<img class="rounded-circle me-2" width="32" height="32" alt="" style="object-fit: cover;">').attr('src', datos.avatarUrl))
+                  .append($('<span>').text(datos.username))
+                  .prop('outerHTML');
+              }
             },
             {
               field: 'nombreUsuario',
@@ -234,6 +248,7 @@
     }
 
     $('#botNuevoUsuario').on('click', function() {
+      $('#bloqueAvatarUsuario').addClass('d-none');
       $('#tituloModalUsuario').text('Nuevo usuario');
       $('#inputUsuarioId').val('');
       $('#inputUsuarioUsername').val('').prop('readonly', false);
@@ -253,6 +268,9 @@
       const datos = tabla.getRow($(this).data('id')).getData();
       const esPropio = parseInt(datos.idUsuario, 10) === miId;
 
+      $('#imgAvatarUsuario').attr('src', datos.avatarUrl);
+      $('#bloqueAvatarUsuario').removeClass('d-none');
+      $('#botQuitarAvatarUsuario').toggleClass('d-none', !datos.tieneAvatar);
       $('#tituloModalUsuario').text('Editar usuario');
       $('#inputUsuarioId').val(datos.idUsuario);
       $('#inputUsuarioUsername').val(datos.username).prop('readonly', true);
@@ -332,6 +350,32 @@
       } else {
         tabla.clearFilter();
       }
+    });
+
+    $('#botQuitarAvatarUsuario').on('click', function() {
+      const boton = $(this).prop('disabled', true);
+      const idUsuario = $('#inputUsuarioId').val();
+
+      $.ajax({
+        method: "POST",
+        url: urlControlador,
+        data: {
+          'orden': 'quitarAvatar',
+          'idUsuario': idUsuario
+        }
+      }).done(function(respuesta) {
+        $('#imgAvatarUsuario').attr('src', respuesta.avatarUrl);
+        boton.addClass('d-none');
+
+        if (parseInt(idUsuario, 10) === miId) {
+          $('.avatar-cabecera').attr('src', respuesta.avatarUrl);
+        }
+
+        mostrarAviso('exito', respuesta.exito);
+        cargarTabla();
+      }).always(function() {
+        boton.prop('disabled', false);
+      });
     });
 
     cargarTabla();

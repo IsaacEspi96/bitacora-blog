@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../includes/api.php';
 require_once __DIR__ . '/../../includes/password.php';
 require_once __DIR__ . '/../../clases/usuario.php';
+require_once __DIR__ . '/../../includes/avatar.php';
 
 exigirRol([1]);
 
@@ -61,6 +62,8 @@ switch ($_POST['orden'] ?? '') {
 
         foreach ($lista as &$fila) {
             $fila['nombreRol'] = nombreRol($fila['idRol']);
+            $fila['avatarUrl'] = urlAvatar($fila['avatar']);
+            $fila['tieneAvatar'] = tieneAvatarPropio($fila['avatar']);
         }
         unset($fila);
 
@@ -157,7 +160,9 @@ switch ($_POST['orden'] ?? '') {
 
         $usuario = new Usuario($idUsuario);
 
-        if ($usuario->buscar() === null) {
+        $existente = $usuario->buscar();
+
+        if ($existente === null) {
             responderError('El usuario no existe.', 404);
         }
 
@@ -170,7 +175,32 @@ switch ($_POST['orden'] ?? '') {
 
         $usuario->eliminar();
 
+        borrarArchivoAvatar($existente['avatar']);
+
         responder(['exito' => 'El usuario se eliminó correctamente.']);
+
+    case 'quitarAvatar':
+        $idUsuario = enteroPositivo($_POST['idUsuario'] ?? null);
+
+        if ($idUsuario === null) {
+            responderError('Identificador no válido.');
+        }
+
+        $usuario = new Usuario($idUsuario);
+        $existente = $usuario->buscar();
+
+        if ($existente === null) {
+            responderError('El usuario no existe.', 404);
+        }
+
+        $usuario->avatar = null;
+        $usuario->guardarAvatar();
+        borrarArchivoAvatar($existente['avatar']);
+
+        responder([
+            'exito' => 'La foto de perfil se ha quitado.',
+            'avatarUrl' => urlAvatar(null)
+        ]);
 
     default:
         responderError('Orden no válida.');

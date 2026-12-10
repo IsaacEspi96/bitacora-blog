@@ -14,7 +14,7 @@ class Post
     public $fechaCreacion;
     public $publicado;
 
-    private const AUTOR = "CONCAT_WS(' ', u.nombreUsuario, u.apellido1) AS nombreCompleto, c.nombreCategoria";
+    private const AUTOR = "CONCAT_WS(' ', u.nombreUsuario, u.apellido1) AS nombreCompleto, u.avatar AS autorAvatar, c.nombreCategoria";
     private const ORIGEN = "FROM posts p LEFT JOIN usuarios u ON u.idUsuario = p.idUsuario LEFT JOIN categorias c ON c.idCategoria = p.idCategoria";
     private const RESUMEN = "p.idPost, p.idCategoria, p.idUsuario, p.titulo, p.subtitulo, p.imagenFondo, p.fechaCreacion, p.publicado";
     private const ORDEN = "ORDER BY p.fechaCreacion DESC, p.idPost DESC";

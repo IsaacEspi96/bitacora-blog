@@ -1,7 +1,13 @@
 <?php
+require_once __DIR__ . '/../../clases/usuario.php';
+require_once __DIR__ . '/../../includes/avatar.php';
+
 $nombreCabecera = htmlspecialchars($_SESSION['nombreUsuario'] ?? '', ENT_QUOTES, 'UTF-8');
 $rolCabecera = htmlspecialchars(nombreRol(rolActual()), ENT_QUOTES, 'UTF-8');
+$filaCabecera = (new Usuario(idUsuarioActual()))->buscar();
+$avatarCabecera = htmlspecialchars(urlAvatar($filaCabecera['avatar'] ?? null), ENT_QUOTES, 'UTF-8');
 ?>
+
 <nav class="app-header navbar navbar-expand bg-body">
     <div class="container-fluid">
         <ul class="navbar-nav">
@@ -52,8 +58,8 @@ $rolCabecera = htmlspecialchars(nombreRol(rolActual()), ENT_QUOTES, 'UTF-8');
             </li>
 
             <li class="nav-item dropdown">
-                <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
-                    <i class="bi bi-person-circle me-1" aria-hidden="true"></i>
+                <a href="#" class="nav-link dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img src="<?= $avatarCabecera ?>" alt="" width="28" height="28" class="avatar-cabecera rounded-circle me-2" style="object-fit: cover;">
                     <span class="d-none d-md-inline"><?= $nombreCabecera ?></span>
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end">
@@ -64,22 +70,22 @@ $rolCabecera = htmlspecialchars(nombreRol(rolActual()), ENT_QUOTES, 'UTF-8');
                         </span>
                     </li>
                     <li>
-                    <li>
                         <a class="dropdown-item" href="index.php?seccion=perfil">
                             <i class="bi bi-person-circle me-2" aria-hidden="true"></i>
                             Mi perfil
                         </a>
                     </li>
-                    <hr class="dropdown-divider">
+                    <li>
+                        <hr class="dropdown-divider">
+                    </li>
+                    <li>
+                        <button type="button" id="botDesconectar" class="dropdown-item">
+                            <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>
+                            Cerrar sesión
+                        </button>
+                    </li>
+                </ul>
             </li>
-            <li>
-                <button type="button" id="botDesconectar" class="dropdown-item">
-                    <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>
-                    Cerrar sesión
-                </button>
-            </li>
-        </ul>
-        </li>
         </ul>
     </div>
 </nav>
