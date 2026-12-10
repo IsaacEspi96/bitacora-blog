@@ -172,6 +172,14 @@ class Usuario
         ]);
     }
 
+    public function guardarAvatar()
+    {
+        return ejecutarBD("UPDATE usuarios SET avatar = :avatar WHERE idUsuario = :idUsuario", [
+            ':avatar' => $this->avatar,
+            ':idUsuario' => $this->idUsuario
+        ]);
+    }
+
     public function setUltimoAcceso()
     {
         return ejecutarBD("UPDATE usuarios SET ultimoAcceso = :ultimoAcceso WHERE idUsuario = :idUsuario", [

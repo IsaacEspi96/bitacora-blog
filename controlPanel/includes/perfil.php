@@ -22,6 +22,24 @@
                 <div class="col-lg-6">
                     <div class="card card-primary card-outline mb-4">
                         <div class="card-header">
+                            <div class="card-title">Foto de perfil</div>
+                        </div>
+                        <form id="formAvatar" novalidate>
+                            <div class="card-body d-flex align-items-center flex-wrap gap-4">
+                                <img id="imgAvatar" src="../assets/avatar.jpg" alt="Foto de perfil" class="rounded-circle border" width="128" height="128" style="object-fit: cover;">
+                                <div class="flex-grow-1">
+                                    <input type="file" class="form-control" id="inputAvatar" accept="image/jpeg,image/png,image/gif,image/webp">
+                                    <div class="form-text">JPG, PNG, GIF o WebP, de hasta 5 MB. Se recorta a cuadrado.</div>
+                                </div>
+                            </div>
+                            <div class="card-footer d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">Subir foto</button>
+                                <button type="button" class="btn btn-outline-secondary" id="botQuitarAvatar">Quitar foto</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card card-primary card-outline mb-4">
+                        <div class="card-header">
                             <div class="card-title">Datos personales</div>
                         </div>
                         <form id="formPerfil" novalidate>
@@ -119,6 +137,7 @@
                     'orden': 'buscar'
                 }
             }).done(function(respuesta) {
+                $('#imgAvatar').attr('src', respuesta.avatarUrl);
                 $('#perfilUsername').text(respuesta.username);
                 $('#perfilRol').text(respuesta.nombreRol);
                 $('#perfilRegistro').text(formatearFecha(respuesta.fechaRegistro));
@@ -178,6 +197,64 @@
             }).done(function(respuesta) {
                 $('#formPassword')[0].reset();
                 mostrarAviso('exito', respuesta.exito);
+            });
+        });
+
+        const bytesMaximos = 5 * 1024 * 1024;
+
+        $('#inputAvatar').on('change', function() {
+            const archivo = this.files[0];
+
+            if (archivo) {
+                $('#imgAvatar').attr('src', URL.createObjectURL(archivo));
+            } else {
+                cargarPerfil();
+            }
+        });
+
+        $('#formAvatar').on('submit', function(evento) {
+            evento.preventDefault();
+
+            const archivo = $('#inputAvatar')[0].files[0];
+
+            if (!archivo) {
+                mostrarAviso('error', 'Seleccione una imagen.');
+                return;
+            }
+
+            if (archivo.size > bytesMaximos) {
+                mostrarAviso('error', 'La imagen supera el máximo de 5 MB.');
+                return;
+            }
+
+            const datos = new FormData();
+            datos.append('orden', 'cambiarAvatar');
+            datos.append('avatar', archivo);
+
+            $.ajax({
+                method: "POST",
+                url: urlControlador,
+                data: datos,
+                processData: false,
+                contentType: false
+            }).done(function(respuesta) {
+                $('#formAvatar')[0].reset();
+                mostrarAviso('exito', respuesta.exito);
+                cargarPerfil();
+            });
+        });
+
+        $('#botQuitarAvatar').on('click', function() {
+            $.ajax({
+                method: "POST",
+                url: urlControlador,
+                data: {
+                    'orden': 'quitarAvatar'
+                }
+            }).done(function(respuesta) {
+                $('#formAvatar')[0].reset();
+                mostrarAviso('exito', respuesta.exito);
+                cargarPerfil();
             });
         });
 

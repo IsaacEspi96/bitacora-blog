@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../includes/api.php';
 require_once __DIR__ . '/../includes/password.php';
 require_once __DIR__ . '/../clases/usuario.php';
+require_once __DIR__ . '/../includes/avatar.php';
 
 exigirRol([1, 2, 3]);
 
@@ -30,6 +31,7 @@ switch ($_POST['orden'] ?? '') {
         }
 
         $fila['nombreRol'] = nombreRol($fila['idRol']);
+        $fila['avatarUrl'] = urlAvatar($fila['avatar']);
 
         responder($fila);
 
@@ -110,6 +112,34 @@ switch ($_POST['orden'] ?? '') {
         session_regenerate_id(true);
 
         responder(['exito' => 'La contraseña se ha cambiado correctamente.']);
+
+    case 'cambiarAvatar':
+        $usuario = new Usuario(idUsuarioActual());
+        $actual = $usuario->buscar();
+
+        $nuevo = guardarImagenAvatar($_FILES['avatar'] ?? null, idUsuarioActual());
+
+        $usuario->avatar = $nuevo;
+        $usuario->guardarAvatar();
+        borrarArchivoAvatar($actual['avatar'] ?? null);
+
+        responder([
+            'exito' => 'Tu foto de perfil se ha actualizado.',
+            'avatarUrl' => urlAvatar($nuevo)
+        ]);
+
+    case 'quitarAvatar':
+        $usuario = new Usuario(idUsuarioActual());
+        $actual = $usuario->buscar();
+
+        $usuario->avatar = null;
+        $usuario->guardarAvatar();
+        borrarArchivoAvatar($actual['avatar'] ?? null);
+
+        responder([
+            'exito' => 'Tu foto de perfil se ha quitado.',
+            'avatarUrl' => urlAvatar(null)
+        ]);
 
     default:
         responderError('Orden no válida.');
