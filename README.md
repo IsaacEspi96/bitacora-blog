@@ -4,12 +4,12 @@ Bitácora es un blog con panel de administración, hecho con PHP y MySQL. Los vi
 
 ## Capturas de pantalla
 
-![Portada con el listado de artículos](docs/screenshots/portada.png)
-![Artículo abierto](docs/screenshots/articulo.png)
-![Tu cuenta](docs/screenshots/cuenta.png)
-![Panel de control: editor de artículos](docs/screenshots/panelEditor.png)
-![Panel de control: archivos](docs/screenshots/panelArchivos.png)
-![Panel de control: usuarios](docs/screenshots/panelUsuarios.png)
+![Portada con el listado de artículos](assets/screenshots/portada.png)
+![Artículo abierto](assets/screenshots/articulo.png)
+![Tu cuenta](assets/screenshots/cuenta.png)
+![Panel de control: editor de artículos](assets/screenshots/panelEditor.png)
+![Panel de control: archivos](assets/screenshots/panelArchivos.png)
+![Panel de control: usuarios](assets/screenshots/panelUsuarios.png)
 
 ## Usuarios de demostración
 
