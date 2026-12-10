@@ -14,7 +14,7 @@ function urlAvatar($avatar)
         return $base . '/assets/avatares/' . $avatar;
     }
 
-    return $base . '/assets/avatar.jpg';
+    return $base . '/assets/avatar.png';
 }
 
 function borrarArchivoAvatar($avatar)

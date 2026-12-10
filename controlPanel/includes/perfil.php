@@ -26,7 +26,7 @@
                         </div>
                         <form id="formAvatar" novalidate>
                             <div class="card-body d-flex align-items-center flex-wrap gap-4">
-                                <img id="imgAvatar" src="../assets/avatar.jpg" alt="Foto de perfil" class="rounded-circle border" width="128" height="128" style="object-fit: cover;">
+                                <img id="imgAvatar" src="../assets/avatar.png" alt="Foto de perfil" class="rounded-circle border" width="128" height="128" style="object-fit: cover;">
                                 <div class="flex-grow-1">
                                     <input type="file" class="form-control" id="inputAvatar" accept="image/jpeg,image/png,image/gif,image/webp">
                                     <div class="form-text">JPG, PNG, GIF o WebP, de hasta 5 MB. Se recorta a cuadrado.</div>
