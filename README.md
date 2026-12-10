@@ -249,9 +249,9 @@ La carpeta `includes/` contiene la conexión a la base de datos (una única cone
 ## Plantilla para Bitacora.env
 
 ```env
-bDatosServer=""
+bDatosServer="localhost"
 bDatos="bitacora"
-bDatosUser=""
+bDatosUser="root"
 bDatosPass=""
 urlBase="http://localhost/Bitacora"
 emailHost=""
